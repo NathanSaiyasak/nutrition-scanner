@@ -488,7 +488,7 @@ table.nutrition { width: 100%; border-collapse: collapse; font-size: 13px; margi
 .message-actions { padding-bottom: 12px; }
 
 .foot { text-align: center; color: var(--faint); font-size: 12px; padding: 4px 24px 20px; max-width: 560px; margin: 0 auto; }
-body:is([data-screen="screen-start"], [data-screen="screen-product"], [data-screen="screen-loading"], [data-screen="screen-add"]) .foot { display: none; }
+body:is([data-screen="screen-start"], [data-screen="screen-product"], [data-screen="screen-loading"], [data-screen="screen-add"], [data-screen="screen-today"]) .foot { display: none; }
 
 /* ---------- More menu (Figma M1) ---------- */
 .more { position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column; justify-content: flex-end; }
@@ -774,4 +774,226 @@ body.has-tabbar #screen-message { min-height: calc(100dvh - 40px - var(--tabbar-
   .btn, .tab, .fav-btn, .history-item, .btn-soft, .lang-switch button { transition: none; }
   .btn:active, .btn-soft:active, .fav-btn:active, .lang-switch button:active,
   .history-item:active, .tab:active { transform: none; }
+}
+
+/* ---------- Today tracker (Nathan, 28 Nov 2026, Figma "06 Today tracker", T1 to T7) ----------
+   Green under 75% of the Thai daily guide, orange 75 to 100%, red over. Calories are caramel, never a
+   warning. A missing value is striped, never drawn as zero. */
+
+/* Result card: the plus for Add to today sits above the heart. */
+.card-actions { display: flex; flex-direction: column; align-items: center; margin: -8px -8px 0 0; flex-shrink: 0; }
+.card-actions .fav-btn { margin: 0; width: 40px; height: 36px; }
+.today-btn { color: var(--muted); }
+.today-btn .today-on { display: none; }
+.today-btn.is-added { color: var(--good); }
+.today-btn.is-added .today-on { display: block; }
+.today-btn.is-added .today-off { display: none; }
+.today-btn.pop::after { border-color: var(--good); }
+.cant-add { margin: 12px 0 0 !important; font-size: 12px !important; color: var(--muted); }
+
+/* Today | History switch at the top of both screens (Figma T3). */
+.seg-switch { display: flex; padding: 3px; border-radius: 14px; background: var(--sunken); margin: 4px 0 12px; }
+.seg-switch button {
+  flex: 1; border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 13px; line-height: 18px;
+  font-weight: 700; padding: 6px 8px; border-radius: 11px; cursor: pointer; min-height: 32px;
+}
+.seg-switch button[aria-pressed="true"] { background: var(--card); color: var(--text); box-shadow: 0 1px 3px rgba(77, 51, 26, 0.12); }
+.seg-switch button:focus-visible { outline: 2px solid var(--caramel); outline-offset: 1px; }
+
+.today-title { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 0 0 12px; }
+.today-title h2 { margin: 0; font-size: 24px; line-height: 30px; font-weight: 800; }
+.today-date { font-size: 13px; line-height: 18px; color: var(--muted); white-space: nowrap; }
+.today-back { display: block; margin: -6px 0 12px; padding: 4px 0; color: var(--caramel); font-weight: 700; font-size: 14px; }
+.today-card { background: var(--card); border-radius: var(--radius-card); padding: 16px; margin: 0 0 12px; }
+.today-head { margin: 18px 0 12px; font-size: 18px; line-height: 24px; }
+.card-title { margin: 0 0 10px; font-size: 15px; line-height: 22px; }
+.today-small { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); text-align: center; }
+.today-small.left { text-align: left; }
+.today-note { margin: 4px 0 8px; }
+
+/* Empty (Figma T6) */
+.today-empty { text-align: center; padding: 36px 8px 8px; }
+.today-empty .state-icon { width: 88px; height: 88px; }
+.today-empty h3 { margin: 0 0 8px; font-size: 18px; line-height: 24px; }
+.today-empty p { color: var(--muted); margin: 0 auto 16px; max-width: 320px; }
+.today-empty .btn { max-width: 240px; margin: 0 auto 12px; }
+
+/* Calorie ring (Figma T3) */
+.rings-card { display: flex; flex-direction: column; align-items: center; gap: 20px; }
+.kcal-ring { position: relative; width: 150px; height: 150px; --kcal: 0; --lap: 0; }
+.kcal-ring svg { width: 100%; height: 100%; display: block; transform: rotate(-90deg); }
+.kring-track, .kring-arc, .kring-lap { fill: none; stroke-width: 14; }
+.kring-track { stroke: var(--track); }
+.kring-arc { stroke: var(--caramel); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--kcal)); }
+.kring-lap { stroke: var(--coffee); stroke-linecap: round; stroke-dasharray: 100; stroke-dashoffset: calc(100 - var(--lap)); }
+.kcal-ring:not(.has-arc) .kring-arc, .kcal-ring:not(.has-lap) .kring-lap { opacity: 0; }
+.kring-inner { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+.kring-icon { width: 20px; height: 20px; background: none; margin-bottom: 4px; }
+.kring-icon::before { inset: 0; }
+.kring-inner b { font-size: 24px; line-height: 30px; font-weight: 800; color: var(--text); font-variant-numeric: tabular-nums; }
+.kring-inner small { font-size: 13px; line-height: 18px; color: var(--muted); }
+.kcal-ring.is-at-least .kring-inner b::before { content: "≥ "; font-weight: 700; }
+
+/* Sugar, sodium and saturated fat under the ring */
+.limit-bars { display: flex; gap: 8px; width: 100%; }
+.limit { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 4px 4px; text-align: center; --st: var(--na); --st-text: var(--muted); --st-bg: var(--sunken); }
+.limit[data-status="fine"] { --st: var(--good); --st-text: var(--good-text); --st-bg: var(--good-bg); }
+.limit[data-status="close"] { --st: var(--warn); --st-text: var(--warn-text); --st-bg: var(--warn-bg); }
+.limit[data-status="over"] { --st: var(--bad); --st-text: var(--bad-text); --st-bg: var(--bad-bg); }
+.limit-name { margin: 0; font-size: 15px; line-height: 22px; font-weight: 700; }
+.limit-bar { position: relative; width: 100%; height: 6px; border-radius: 3px; background: var(--track); overflow: hidden; }
+.limit-fill, .limit-lap { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 3px; }
+.limit-fill { background: var(--st); }
+.limit-lap { background: color-mix(in srgb, var(--st) 62%, #000); }
+.limit-num { margin: 0; font-size: 11px; line-height: 14px; font-weight: 700; color: var(--muted); }
+.limit-num .at-least { display: block; font-weight: 400; }
+.limit-pill { margin-top: auto; font-size: 11px; line-height: 14px; font-weight: 700; padding: 5px 10px; border-radius: 99px; background: var(--st-bg); color: var(--st-text); }
+.striped, .split-none {
+  background: repeating-linear-gradient(135deg, var(--sunken) 0 4px, #fff 4px 7px) !important;
+  box-shadow: inset 0 0 0 1px var(--faint);
+}
+
+/* Through the day (Figma T3) */
+.day-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 0 0 10px; }
+.day-chip { border: 0; font: inherit; font-size: 13px; line-height: 18px; padding: 5px 11px; border-radius: 99px; background: var(--sunken); color: var(--text); cursor: pointer; }
+.day-chip[aria-pressed="true"] { background: var(--caramel); color: #fff; font-weight: 700; }
+.day-chip:focus-visible { outline: 2px solid var(--caramel); outline-offset: 2px; }
+.day-chart { width: 100%; }
+.line-svg { display: block; overflow: visible; max-width: 100%; height: auto; }
+.guide-line { stroke: var(--faint); stroke-width: 1; stroke-dasharray: 3 3; }
+.base-line { stroke: var(--line); stroke-width: 1; }
+.line-area { fill: var(--caramel); fill-opacity: 0.12; }
+.line-solid { fill: none; stroke: var(--caramel); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.line-rest { stroke: var(--caramel); stroke-width: 2; stroke-dasharray: 2 3; }
+.line-dot { fill: var(--c); stroke: #fff; stroke-width: 1.5; }
+.line-dot.hollow { fill: #fff; stroke: var(--c); stroke-width: 2; }
+.line-end { fill: #fff; stroke: var(--caramel); stroke-width: 2; }
+.chart-label { font-size: 11px; fill: var(--muted); }
+.chart-total { font-size: 12px; font-weight: 700; fill: var(--text); }
+.chart-tick { font-size: 11px; fill: var(--faint); }
+.chart-tick.strong { fill: var(--text); font-weight: 700; }
+
+/* Where it came from (Figma T4) */
+.split-card { display: flex; flex-direction: column; gap: 14px; }
+.split-legend { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px 12px; }
+.split-legend li { display: flex; align-items: center; gap: 5px; min-width: 0; max-width: 100%; font-size: 12px; line-height: 16px; color: var(--muted); }
+.legend-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 150px; }
+.pdot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; display: inline-block; }
+.split-row { display: flex; flex-direction: column; gap: 6px; --st-text: var(--text); }
+.split-row[data-status="fine"] { --st-text: var(--good-text); }
+.split-row[data-status="close"] { --st-text: var(--warn-text); }
+.split-row[data-status="over"] { --st-text: var(--bad-text); }
+.split-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 14px; line-height: 18px; font-weight: 700; }
+.split-amount { color: var(--st-text); white-space: nowrap; }
+.split-bar { position: relative; height: 20px; }
+.split-track { position: absolute; left: 0; right: 0; top: 3px; height: 14px; border-radius: 7px; background: var(--track); overflow: hidden; }
+.split-seg { position: absolute; top: 0; bottom: 0; }
+.split-guide { position: absolute; top: 0; width: 2px; height: 20px; border-radius: 1px; background: var(--text); }
+.split-note { margin: 0; font-size: 12px; line-height: 16px; color: var(--muted); overflow-wrap: anywhere; }
+
+/* Why it matters: the result screen's rows, with the status line in its colour. */
+.why-list { margin-bottom: 12px; }
+.why-note[data-status="over"] { color: var(--bad-text); font-weight: 700; }
+.why-note[data-status="close"] { color: var(--warn-text); font-weight: 700; }
+.why-inner .fact-details { background: var(--sunken); border-radius: 12px; padding: 10px 12px; }
+
+/* What you added (Figma T5) */
+.added-list { list-style: none; padding: 4px 16px; }
+.added-item { display: flex; align-items: center; gap: 12px; padding: 10px 0; }
+.added-item + .added-item { border-top: 1px solid var(--line); }
+.added-photo { width: 44px; height: 44px; border-radius: 12px; background: var(--sunken); color: var(--coffee); display: flex; align-items: center; justify-content: center; overflow: hidden; flex-shrink: 0; }
+.added-photo img { width: 100%; height: 100%; object-fit: contain; background: #fff; display: block; }
+.added-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.added-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.added-title { font-size: 14px; line-height: 18px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.added-meta { font-size: 12px; line-height: 16px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.added-kcal { font-size: 14px; line-height: 18px; font-weight: 700; white-space: nowrap; }
+.added-kcal.na { font-weight: 400; font-size: 12px; color: var(--faint); }
+.added-remove { width: 36px; height: 36px; margin-right: -8px; border-radius: 18px; display: flex; align-items: center; justify-content: center; color: var(--faint); flex-shrink: 0; }
+.added-remove:active { background: var(--sunken); }
+.added-remove:focus-visible { outline: 2px solid var(--caramel); outline-offset: -2px; }
+
+/* This week (Figma T5) */
+.week-chart { margin-bottom: 10px; }
+.week-plot { position: relative; height: 96px; display: flex; align-items: flex-end; gap: 6px; border-bottom: 1px solid var(--line); margin-top: 16px; }
+.week-guide { position: absolute; left: 0; right: 0; height: 0; border-top: 1px dashed var(--faint); pointer-events: none; }
+.week-guide-label { position: absolute; right: 0; bottom: 2px; font-size: 11px; line-height: 14px; color: var(--muted); }
+.week-col { background: none; border: 0; flex: 1; height: 100%; display: flex; align-items: flex-end; justify-content: center; padding: 0; border-radius: 6px 6px 0 0; cursor: pointer; }
+.week-col:disabled { cursor: default; }
+.week-col:focus-visible { outline: 2px solid var(--caramel); outline-offset: 2px; }
+.week-bar { width: 24px; max-width: 80%; background: #D9B88F; border-radius: 6px 6px 0 0; }
+.week-bar.is-none { background: var(--line); border-radius: 1px; }
+.week-col.is-on .week-bar:not(.is-none) { background: var(--caramel); }
+.week-row { display: flex; gap: 6px; }
+.week-label { flex: 1; text-align: center; font-size: 11px; line-height: 14px; color: var(--faint); margin-top: 6px; white-space: nowrap; }
+.week-label.strong { color: var(--text); font-weight: 700; }
+.week-trio { flex: 1; display: flex; justify-content: center; gap: 2px; min-height: 5px; margin-top: 8px; }
+.tdot { width: 5px; height: 5px; border-radius: 50%; background: var(--na); }
+.tdot[data-status="fine"] { background: var(--good); }
+.tdot[data-status="close"] { background: var(--warn); }
+.tdot[data-status="over"] { background: var(--bad); }
+
+/* How much did you have? (Figma T2) */
+body:has(#amount-sheet:not([hidden])) { overflow: hidden; }
+.amount-sheet h2 { font-size: 18px; line-height: 24px; margin: 0 0 14px; }
+.amount-options { display: flex; flex-direction: column; gap: 10px; }
+.amount-option {
+  position: relative; display: flex; align-items: center; gap: 12px; min-height: 64px; padding: 12px 16px;
+  background: var(--card); border-radius: 16px; border: 1.5px solid transparent; cursor: pointer;
+}
+.amount-option input[type="radio"] { position: absolute; opacity: 0; pointer-events: none; }
+.amount-option:has(input[type="radio"]:checked) { border-color: var(--caramel); }
+.amount-option:has(input[type="radio"]:focus-visible) { outline: 2px solid var(--caramel); outline-offset: 2px; }
+.radio { width: 20px; height: 20px; border-radius: 50%; border: 2px solid var(--faint); flex-shrink: 0; position: relative; }
+.amount-option:has(input[type="radio"]:checked) .radio { border-color: var(--caramel); }
+.amount-option:has(input[type="radio"]:checked) .radio::after { content: ""; position: absolute; inset: 3px; border-radius: 50%; background: var(--caramel); }
+.amount-text { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+.amount-text b { font-size: 15px; line-height: 22px; }
+.amount-text small { font-size: 13px; line-height: 18px; color: var(--muted); }
+.stepper { display: flex; align-items: center; gap: 4px; flex-shrink: 0; }
+.step-btn { width: 32px; height: 32px; border-radius: 16px; background: var(--cream); color: var(--coffee); font-size: 18px; font-weight: 700; display: flex; align-items: center; justify-content: center; }
+.step-value { width: 52px; border: 0; background: transparent; text-align: right; font: inherit; font-size: 15px; font-weight: 700; color: var(--text); padding: 4px 0; -moz-appearance: textfield; }
+.step-value::-webkit-outer-spin-button, .step-value::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+.step-unit { font-size: 15px; font-weight: 700; margin-right: 4px; }
+.amount-date { margin: 12px 0 0; display: flex; align-items: center; justify-content: space-between; gap: 12px; background: var(--card); border-radius: 16px; padding: 10px 16px; }
+.amount-date label { font-size: 15px; font-weight: 700; }
+.amount-date input { font: inherit; font-size: 15px; border: 1px solid var(--line); border-radius: 10px; padding: 6px 8px; background: var(--bg); color: var(--text); }
+.amount-actions { display: flex; gap: 10px; margin-top: 16px; }
+.amount-actions .btn { flex: 1; margin: 0; padding-left: 8px; padding-right: 8px; font-size: 14px; }
+.amount-actions .btn + .btn { margin-top: 0; }
+
+/* Narrow phones (iPhone SE) */
+@media (max-width: 380px) {
+  .limit-name { font-size: 14px; }
+  .limit-num { font-size: 10px; }
+  .kcal-ring { width: 140px; height: 140px; }
+  .amount-option { padding: 10px 12px; gap: 10px; }
+  .step-value { width: 44px; }
+}
+
+/* Today micro animations, the same feel as the result screen. Off with reduce motion. */
+#screen-today:not([hidden]) .today-card, #screen-today:not([hidden]) .today-head, #screen-today:not([hidden]) #why-wrap,
+#screen-today:not([hidden]) #week-wrap, #screen-today:not([hidden]) .today-empty {
+  animation: rise-in 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(var(--i, 0) * 70ms);
+}
+#screen-today .limit-fill { animation: bar-fill 0.6s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 150ms; }
+#screen-today .limit-lap { animation: bar-fill 0.4s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: 700ms; }
+#screen-today .split-seg:not(.split-none) { animation: seg-in 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(250ms + var(--d, 0ms)); transform-origin: left; }
+@keyframes seg-in { from { transform: scaleX(0); } }
+.line-solid { animation: draw 0.7s cubic-bezier(0.22, 0.61, 0.36, 1) both; }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+.line-dot { animation: fade-in 0.25s ease-out both; animation-delay: var(--d, 0ms); }
+.week-bar { animation: grow-up 0.5s cubic-bezier(0.22, 0.61, 0.36, 1) both; animation-delay: calc(200ms + var(--d, 0ms)); transform-origin: bottom; }
+@keyframes grow-up { from { transform: scaleY(0); } }
+#screen-today:not([hidden]) .seg-switch, #screen-today:not([hidden]) .today-title { animation: fade-in 0.25s ease-out both; }
+.amount-option, .step-btn, .day-chip, .week-col, .added-remove, .seg-switch button { transition: transform 0.15s ease-out, border-color 0.15s ease-out; }
+.amount-option:active, .day-chip:active, .seg-switch button:active { transform: scale(0.98); }
+.step-btn:active { transform: scale(0.9); }
+@media (prefers-reduced-motion: reduce) {
+  #screen-today:not([hidden]) .today-card, #screen-today:not([hidden]) .today-head, #screen-today:not([hidden]) #why-wrap,
+  #screen-today:not([hidden]) #week-wrap, #screen-today:not([hidden]) .today-empty,
+  #screen-today .limit-fill, #screen-today .limit-lap, #screen-today .split-seg, .line-solid, .line-dot, .week-bar,
+  #screen-today:not([hidden]) .seg-switch, #screen-today:not([hidden]) .today-title { animation: none; }
+  .amount-option, .step-btn, .day-chip, .week-col, .added-remove, .seg-switch button { transition: none; }
+  .amount-option:active, .day-chip:active, .seg-switch button:active, .step-btn:active { transform: none; }
 }
