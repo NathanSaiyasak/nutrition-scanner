@@ -5,7 +5,7 @@
 //
 // On every release, change VERSION to the same rN as the ?v=rN on the files. The phone then fetches
 // the new files and throws away the old copy, so it never mixes new and old code.
-const VERSION = 'r22';
+const VERSION = 'r23';
 const CACHE = `app-shell-${VERSION}`;
 
 // The files the app needs to start. The ones with ?v= must match index.html and the imports exactly.
@@ -16,7 +16,7 @@ const SHELL = [
   `style.css?v=${VERSION}`,
   ...['app', 'shared-db', 'scanner', 'audit', 'add-form', 'audit-screen', 'nutrition-view', 'score',
     'dropdown', 'history', 'favorites', 'i18n', 'strings', 'app-name', 'additives', 'config', 'lookup',
-    'checks', 'entry-state', 'ingredients-read', 'install'].map((f) => `${f}.js?v=${VERSION}`),
+    'checks', 'entry-state', 'ingredients-read', 'install', 'today', 'today-screen'].map((f) => `${f}.js?v=${VERSION}`),
   'vendor/barcode-detector-ponyfill.js',
   'vendor/zxing_reader.wasm',
   'fonts/LINESeedSansTH-Regular.woff2',

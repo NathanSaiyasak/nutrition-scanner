@@ -2,9 +2,9 @@
 // Turns a product from lookup.js into the shopper view: Watch out / Good points / Nutrition facts / Not available.
 // Rules and thresholds: docs/prototype-v0.3-spec.md and docs/prototype-v0.5-spec.md.
 // Never invents a value: a missing number goes in "Not available".
-import { extraRows, nutType } from './additives.js?v=r22';
-import { t, lang } from './i18n.js?v=r22';
-import { checkNumbers } from './checks.js?v=r22';
+import { extraRows, nutType } from './additives.js?v=r23';
+import { t, lang } from './i18n.js?v=r23';
+import { checkNumbers } from './checks.js?v=r23';
 
 // Thai daily guide amounts, used for the "% of a day" bars.
 const DAILY = { energy: 2000, sugars: 65, fat: 65, satfat: 20, sodium: 2000, protein: 50, fibre: 25, carbs: 300 };
@@ -382,7 +382,7 @@ function singlePack(quantity) {
 }
 
 // Serving size in g or ml, e.g. "200 ml", "30g", "1 bottle (250 ml)", "0.5 l". null when unclear.
-function parseServing(text) {
+export function parseServing(text) {
   if (!text) return null;
   const m = String(text).toLowerCase().replace(',', '.').match(/(\d+(?:\.\d+)?)\s*(ml|มล|cl|l|ลิตร|g|กรัม)(?![a-z])/);
   if (!m) return null;

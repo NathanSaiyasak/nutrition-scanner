@@ -1,24 +1,26 @@
 // app.js — the screens. Shows one screen at a time: start, loading, product, message,
 // and (v0.2) the timed add form and the audit summary.
 // All product text goes in with textContent (never innerHTML), so odd data can't break the page.
-import { findProduct, keepAddedProduct, sendWaiting, countScan, newCheckId, shareLabelCheck } from './shared-db.js?v=r22';
-import { startScanner, scanPhoto } from './scanner.js?v=r22';
-import { logScan, askToKeepData, setLabelCheck } from './audit.js?v=r22';
-import { openAddForm, stopAddTimer } from './add-form.js?v=r22';
-import { renderAudit } from './audit-screen.js?v=r22';
-import { buildView, servingText } from './nutrition-view.js?v=r22';
-import { computeScore, SCORE_TEXT } from './score.js?v=r22';
-import { buildGauge, setupDropdown } from './dropdown.js?v=r22';
-import { loadHistory, addToHistory, clearHistory } from './history.js?v=r22';
-import { loadFavorites, isFavorite, addFavorite, removeFavorite, restoreFavorite, refreshFavorite } from './favorites.js?v=r22';
-import { t, lang, locale, setLang, applyStatic } from './i18n.js?v=r22';
+import { findProduct, keepAddedProduct, sendWaiting, countScan, newCheckId, shareLabelCheck } from './shared-db.js?v=r23';
+import { startScanner, scanPhoto } from './scanner.js?v=r23';
+import { logScan, askToKeepData, setLabelCheck } from './audit.js?v=r23';
+import { openAddForm, stopAddTimer } from './add-form.js?v=r23';
+import { renderAudit } from './audit-screen.js?v=r23';
+import { buildView, servingText } from './nutrition-view.js?v=r23';
+import { computeScore, SCORE_TEXT } from './score.js?v=r23';
+import { buildGauge, setupDropdown } from './dropdown.js?v=r23';
+import { loadHistory, addToHistory, clearHistory } from './history.js?v=r23';
+import { loadFavorites, isFavorite, addFavorite, removeFavorite, restoreFavorite, refreshFavorite } from './favorites.js?v=r23';
+import { t, lang, locale, setLang, applyStatic } from './i18n.js?v=r23';
+import { initToday, renderToday, updateTodayButton, openAmountSheet, todayDateText } from './today-screen.js?v=r23';
+import { removeEntry, dayKey } from './today.js?v=r23';
 
 // Fill the page's fixed text in the chosen language (English or Thai) before anything is shown.
 applyStatic();
 
 const $ = (id) => document.getElementById(id);
 const SCREENS = ['screen-start', 'screen-loading', 'screen-product', 'screen-message',
-  'screen-add', 'screen-audit', 'screen-history', 'screen-favorite'];
+  'screen-add', 'screen-audit', 'screen-history', 'screen-favorite', 'screen-today'];
 
 export function show(screenId) {
   if (screenId !== 'screen-start') stopCamera(); // the camera only runs on the Scan screen
@@ -30,13 +32,14 @@ export function show(screenId) {
   window.scrollTo(0, 0);
 }
 
-// ---------- Bottom navigation: History, Scan, Favorite ----------
+// ---------- Bottom navigation: Today, Scan, Favorite ----------
 // Which tab is highlighted. A result opened from History or Favorites keeps that tab highlighted.
+// History lives behind the Today tab, on the Today | History switch (28 Nov 2026, Figma T3).
 let openedFrom = null; // 'history', 'favorite', or null for a new scan
 function activeTab(screenId) {
-  if (screenId === 'screen-history') return 'history';
+  if (screenId === 'screen-history' || screenId === 'screen-today') return 'today';
   if (screenId === 'screen-favorite') return 'favorite';
-  if (screenId === 'screen-product' && openedFrom) return openedFrom;
+  if (screenId === 'screen-product' && openedFrom) return openedFrom === 'history' ? 'today' : openedFrom;
   if (screenId === 'screen-audit') return null;
   return 'scan';
 }
@@ -452,6 +455,8 @@ function renderProduct(p) {
 
   // Shopper view: the score (approved 24 Nov 2026), Watch out / Good points and the Nutrition facts list.
   const view = p.hasNutrition ? buildView(p) : null;
+  todayView = view;
+  updateTodayButton(p, view); // the plus for Add to today, only when there are facts to count
   renderScore(computeScore(view), view);
   renderGroups(view);
   renderChecks(view, p);
@@ -894,11 +899,10 @@ for (const button of document.querySelectorAll('.tab')) {
     if (tab === 'scan') {
       if (!$('screen-start').hidden) return; // already scanning
       goToScan();
-    } else if (tab === 'history') {
+    } else if (tab === 'today') {
       currentLookup++; // a lookup still running is logged and saved, but no longer shown
       openedFrom = null;
-      renderHistory();
-      show('screen-history');
+      openTodayTab(lastTodayView);
     } else {
       currentLookup++;
       openedFrom = null;
@@ -907,6 +911,47 @@ for (const button of document.querySelectorAll('.tab')) {
     }
   });
 }
+
+// ---------- Today and History (28 Nov 2026) ----------
+// The left tab opens Today; the switch at the top flips between Today and History, and the tab
+// remembers which one was open last.
+let lastTodayView = 'today';
+function openTodayTab(which) {
+  lastTodayView = which;
+  if (which === 'history') {
+    renderHistory();
+    show('screen-history');
+  } else {
+    show('screen-today');
+    renderToday(dayKey()); // after show(), so the charts know how wide they can be
+  }
+}
+for (const button of document.querySelectorAll('.seg-switch button')) {
+  button.addEventListener('click', () => {
+    const which = button.dataset.view;
+    const onScreen = which === 'history' ? 'screen-history' : 'screen-today';
+    if (!$(onScreen).hidden) return;
+    openTodayTab(which);
+  });
+}
+initToday({ showToast: (text, undo) => showToast(text, undo), goToScan: () => goToScan() });
+
+// Add to today (Figma T1, T2, T7): the plus on the result card opens "How much did you have?".
+let todayView = null; // the shopper view of the product on the result screen
+$('today-button').addEventListener('click', () => {
+  if (!favProduct) return;
+  const product = favProduct;
+  openAmountSheet(product, todayView, (saved, day) => {
+    if (!saved) { showToast(t('fav.saveError')); return; }
+    updateTodayButton(product, todayView);
+    const button = $('today-button');
+    button.classList.remove('pop');
+    void button.offsetWidth; // restart the little "pop" animation
+    button.classList.add('pop');
+    const text = day === dayKey() ? t('today.added') : t('today.addedOn', { date: todayDateText(day) });
+    showToast(text, () => { removeEntry(saved.id); updateTodayButton(product, todayView); });
+  });
+});
 
 // ---------- History ----------
 // Thai dates use Thai month names and the Thai year (e.g. 26 พ.ย. 2569).

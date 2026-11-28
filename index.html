@@ -8,7 +8,7 @@
   <title>Bettr</title>
   <link rel="preload" href="fonts/LINESeedSansTH-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/LINESeedSansTH-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=r22">
+  <link rel="stylesheet" href="style.css?v=r23">
   <!-- Installable web app (28 Nov 2026): name, icons and full-screen mode for the home screen. -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -53,6 +53,10 @@
     <symbol id="i-photo" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9.5 4h5L16.5 7H20a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2h3.5z"/><circle cx="12" cy="13" r="3.5"/></symbol>
     <symbol id="i-timer" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="13.5" r="7.5"/><path d="M12 10v3.5M10 2.5h4M12 2.5V6"/></symbol>
     <symbol id="i-add-home" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="6" y="2.5" width="12" height="19" rx="2.5"/><path d="M12 8.5v6M9 11.5h6M10.5 18.5h3"/></symbol>
+    <symbol id="i-today" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3.5" y="4.5" width="17" height="16" rx="2.5"/><path d="M8 2.5v4M16 2.5v4M3.5 10h17"/><circle cx="12" cy="15" r="1.4" fill="currentColor" stroke="none"/></symbol>
+    <symbol id="i-plus-circle" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 8v8M8 12h8"/></symbol>
+    <symbol id="i-check-fill" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10" fill="currentColor"/><path d="m7.8 12.3 2.8 2.8L16.3 9.4" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M7 7l10 10M17 7 7 17"/></symbol>
     <symbol id="i-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></symbol>
   </svg>
 
@@ -156,11 +160,19 @@
             <p id="product-name-alt" class="alt-name" hidden></p>
             <span id="product-brand" class="brand-tag" hidden></span>
           </div>
-          <!-- Save to Favorites (kept on this phone only) -->
-          <button id="fav-button" class="fav-btn" type="button" aria-pressed="false" aria-label="Save to favorites" data-i18n-attr="aria-label:fav.save">
-            <svg class="fav-off" width="24" height="24" aria-hidden="true"><use href="#i-heart"/></svg>
-            <svg class="fav-on" width="24" height="24" aria-hidden="true"><use href="#i-heart-fill"/></svg>
-          </button>
+          <div class="card-actions">
+            <!-- Add to today (28 Nov 2026, Figma T1): a plus above the heart. After adding it shows a tick;
+                 tapping it again adds another. Hidden when the product has no nutrition facts to count. -->
+            <button id="today-button" class="fav-btn today-btn" type="button" aria-label="Add to today" data-i18n-attr="aria-label:today.add" hidden>
+              <svg class="today-off" width="24" height="24" aria-hidden="true"><use href="#i-plus-circle"/></svg>
+              <svg class="today-on" width="24" height="24" aria-hidden="true"><use href="#i-check-fill"/></svg>
+            </button>
+            <!-- Save to Favorites (kept on this phone only) -->
+            <button id="fav-button" class="fav-btn" type="button" aria-pressed="false" aria-label="Save to favorites" data-i18n-attr="aria-label:fav.save">
+              <svg class="fav-off" width="24" height="24" aria-hidden="true"><use href="#i-heart"/></svg>
+              <svg class="fav-on" width="24" height="24" aria-hidden="true"><use href="#i-heart-fill"/></svg>
+            </button>
+          </div>
         </div>
         <div id="product-summary" class="product-summary" hidden>
           <div id="score-ring" class="score-ring" hidden>
@@ -186,6 +198,7 @@
         <p class="info-title" data-i18n="noNutrition.title">Product found, but no nutrition facts yet</p>
         <p data-i18n="noNutrition.text">Add them from the label and the next shopper gets a score.</p>
         <button id="no-nutrition-add" class="btn btn-primary" type="button" hidden data-i18n="noNutrition.add">Add the nutrition facts</button>
+        <p class="cant-add" data-i18n="today.cantAdd">You can add it to today once it has nutrition facts</p>
       </div>
       <div id="groups"></div>
 
@@ -254,8 +267,71 @@
       </div>
     </section>
 
+    <!-- Today (28 Nov 2026, Figma T3 to T6): what was eaten and drunk today from products added with
+         Add to today, against the Thai daily guide. Drawn by today-screen.js. Saved on this phone only. -->
+    <section id="screen-today" class="screen" hidden>
+      <div class="seg-switch" role="group" aria-label="Today or History" data-i18n-attr="aria-label:today.switch">
+        <button type="button" data-view="today" aria-pressed="true" data-i18n="tab.today">Today</button>
+        <button type="button" data-view="history" aria-pressed="false" data-i18n="tab.history">History</button>
+      </div>
+      <div class="today-title">
+        <h2 id="today-title" data-i18n="today.title">Today so far</h2>
+        <span id="today-date" class="today-date"></span>
+      </div>
+      <button id="today-back" class="today-back" type="button" hidden data-i18n="today.back">Back to today</button>
+      <div id="today-empty" class="today-empty" hidden>
+        <div class="state-icon tone-caramel" aria-hidden="true"><svg width="40" height="40"><use href="#i-today"/></svg></div>
+        <h3 id="today-empty-title" data-i18n="today.emptyTitle">Nothing added today</h3>
+        <p data-i18n="today.emptyText">Scan a snack or drink and tap Add to today. We add up the calories, sugar, sodium and saturated fat for you.</p>
+        <button id="today-scan" class="btn btn-primary" type="button" data-i18n="history.scan">Scan a product</button>
+        <p class="today-small" data-i18n="today.emptyNote">Only counts packaged snacks and drinks. Saved on this phone only.</p>
+      </div>
+      <div id="today-full" hidden>
+        <div class="today-card rings-card" style="--i:0">
+          <div id="kcal-ring" class="kcal-ring" role="img">
+            <svg viewBox="0 0 150 150" aria-hidden="true">
+              <circle class="kring-track" cx="75" cy="75" r="66"/>
+              <circle id="kring-arc" class="kring-arc" cx="75" cy="75" r="66" pathLength="100"/>
+              <circle id="kring-lap" class="kring-lap" cx="75" cy="75" r="66" pathLength="100"/>
+            </svg>
+            <div class="kring-inner">
+              <span class="nicon kring-icon" data-key="energy" aria-hidden="true"></span>
+              <b id="kring-number">0</b>
+              <small id="kring-of"></small>
+            </div>
+          </div>
+          <div id="limit-bars" class="limit-bars"></div>
+        </div>
+        <div class="today-card" style="--i:1">
+          <h3 class="card-title" data-i18n="today.dayHead">Through the day</h3>
+          <div id="day-chips" class="day-chips" role="group" aria-label="Through the day" data-i18n-attr="aria-label:today.dayHead"></div>
+          <div id="day-chart" class="day-chart"></div>
+        </div>
+        <h3 class="today-head" style="--i:2" data-i18n="today.cameHead">Where it came from</h3>
+        <div id="split-card" class="today-card split-card" style="--i:2"></div>
+        <div id="why-wrap" style="--i:3">
+          <h3 class="today-head" data-i18n="today.whyHead">Why it matters</h3>
+          <ul id="why-list" class="group-card why-list"></ul>
+        </div>
+        <h3 class="today-head" style="--i:4" data-i18n="today.addedHead">What you added</h3>
+        <ul id="added-list" class="today-card added-list" style="--i:4"></ul>
+      </div>
+      <div id="week-wrap" hidden style="--i:5">
+        <h3 class="today-head" data-i18n="today.weekHead">This week</h3>
+        <div class="today-card">
+          <div id="week-chart" class="week-chart"></div>
+          <p class="today-small left" data-i18n="today.weekDots">Dots are sodium, sugar and saturated fat for each day. Tap a day to see it.</p>
+        </div>
+      </div>
+      <p id="today-note" class="today-small left today-note" data-i18n="today.note">Only counts packaged snacks and drinks you add here.</p>
+    </section>
+
     <!-- History (H1, H2): products looked up on this phone (saved in this browser only) -->
     <section id="screen-history" class="screen" hidden>
+      <div class="seg-switch" role="group" aria-label="Today or History" data-i18n-attr="aria-label:today.switch">
+        <button type="button" data-view="today" aria-pressed="false" data-i18n="tab.today">Today</button>
+        <button type="button" data-view="history" aria-pressed="true" data-i18n="tab.history">History</button>
+      </div>
       <div class="page-head">
         <h2 data-i18n="history.title">History</h2>
         <p class="page-sub" data-i18n="history.sub">Products you found on this phone</p>
@@ -484,17 +560,35 @@
     </div>
   </div>
 
+  <!-- How much did you have? (28 Nov 2026, Figma T2): opens from the plus on the result card. -->
+  <div id="amount-sheet" class="more" hidden>
+    <div class="more-backdrop" data-close></div>
+    <div class="more-sheet amount-sheet" role="dialog" aria-modal="true" aria-labelledby="amount-title">
+      <span class="grabber" aria-hidden="true"></span>
+      <h2 id="amount-title" data-i18n="today.sheetTitle">How much did you have?</h2>
+      <div id="amount-options" class="amount-options" role="radiogroup" aria-labelledby="amount-title"></div>
+      <div id="amount-date-row" class="amount-date" hidden>
+        <label for="amount-date" data-i18n="today.whichDay">Which day</label>
+        <input id="amount-date" type="date">
+      </div>
+      <div class="amount-actions">
+        <button id="amount-today" class="btn btn-primary" type="button" data-i18n="today.toToday">Add to today</button>
+        <button id="amount-other" class="btn btn-primary" type="button" data-i18n="today.toOther">Add to other date</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Short message with Undo after removing a favorite -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden>
     <span id="toast-text"></span>
     <button id="toast-undo" class="toast-undo" type="button" data-i18n="fav.undo">Undo</button>
   </div>
 
-  <!-- Bottom navigation (Figma tab bar): History, Scan, Favorite -->
+  <!-- Bottom navigation (Figma tab bar): Today (with History behind its switch), Scan, Favorite -->
   <nav id="tabbar" class="tabbar" aria-label="Main" data-i18n-attr="aria-label:nav.main">
-    <button class="tab" type="button" data-tab="history">
-      <svg width="24" height="24" aria-hidden="true"><use href="#i-clock"/></svg>
-      <span data-i18n="tab.history">History</span>
+    <button class="tab" type="button" data-tab="today">
+      <svg width="24" height="24" aria-hidden="true"><use href="#i-today"/></svg>
+      <span data-i18n="tab.today">Today</span>
     </button>
     <button class="tab tab-scan" type="button" data-tab="scan">
       <span class="scan-disc"><svg width="26" height="26" aria-hidden="true"><use href="#i-scan"/></svg></span>
@@ -508,7 +602,7 @@
 
   <!-- Barcode reader for phones without a built-in one (e.g. iPhone). MIT licence, see vendor/LICENSES.txt -->
   <script src="vendor/barcode-detector-ponyfill.js"></script>
-  <script type="module" src="app.js?v=r22"></script>
-  <script type="module" src="install.js?v=r22"></script>
+  <script type="module" src="app.js?v=r23"></script>
+  <script type="module" src="install.js?v=r23"></script>
 </body>
 </html>
