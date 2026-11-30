@@ -8,9 +8,9 @@
 import {
   TODAY_KEYS, DAILY, UNITS, statusOf, dayKey, dayDate, shiftDay, loadEntries, entriesFor, addEntry,
   removeEntry, restoreEntry, addedOn, totals, amountChoices, valuesFor,
-} from './today.js?v=r26';
-import { t, locale } from './i18n.js?v=r26';
-import { setupDropdown } from './dropdown.js?v=r26';
+} from './today.js?v=r27';
+import { t, locale } from './i18n.js?v=r27';
+import { setupDropdown } from './dropdown.js?v=r27';
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
