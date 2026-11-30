@@ -10,11 +10,11 @@
 // with the Open Food Facts photo when there is one. Which of our entries is shown, and whether our
 // entries disagree, follows entry-state.js (27 Nov 2026; before that the newest entry won). Values are kept exactly as typed: a blank box stays
 // "not available", "<1" stays "<1".
-import { SHARED_DB_URL, SHARED_DB_KEY } from './config.js?v=r23';
-import { lookupProduct, NUTRIENTS } from './lookup.js?v=r23';
-import { ADD_FIELDS, countAddedValues } from './audit.js?v=r23';
-import { chooseEntry, entriesAgree } from './entry-state.js?v=r23';
-import { readAdditives } from './ingredients-read.js?v=r23';
+import { SHARED_DB_URL, SHARED_DB_KEY } from './config.js?v=r24';
+import { lookupProduct, NUTRIENTS } from './lookup.js?v=r24';
+import { ADD_FIELDS, countAddedValues } from './audit.js?v=r24';
+import { chooseEntry, entriesAgree } from './entry-state.js?v=r24';
+import { readAdditives } from './ingredients-read.js?v=r24';
 
 const ADDED_KEY = 'nutrition-scanner-added-products-v1';
 const PASSCODE_KEY = 'nutrition-scanner-contributor-passcode';
@@ -99,6 +99,22 @@ export async function keepAddedProduct(barcode, added) {
   const result = await sendWaiting();
   const sent = loadAdded().find((p) => p.id === record.id);
   return sent && sent.shared ? { status: 'shared' } : { status: 'phone-only', reason: result.reason };
+}
+
+/**
+ * The product as the next scan will show it, built from values just typed in the add form, so History and
+ * Favorites can show them straight away instead of the older copy (30 Nov 2026: a milk typed in at the
+ * store still said "Not enough information" when reopened from History). `before` is the product that
+ * was on screen, if any: its photo, ingredients and categories are kept, as findProduct does.
+ */
+export function productFromTyped(barcode, added, before) {
+  const product = fromAdded({ ...added, barcode, savedAt: new Date().toISOString() }, 'phone');
+  product.entryState = 'verified'; // saved on this phone, so a tester's entry (see findProduct)
+  product.disputed = false;
+  if (before) addOffDetails(product, before);
+  product.offComplete = before && before.source === 'off'
+    ? before.completeness.present === before.completeness.total : (before ? before.offComplete ?? null : false);
+  return product;
 }
 
 let sending = null;
@@ -194,18 +210,7 @@ export async function findProduct(barcode) {
     // A shopper's entry that agrees with Open Food Facts counts as checked (two independent sources).
     if (choice.state === 'pending' && !choice.disputed && offProduct
       && entriesAgree(ours, offAsEntry(offProduct)) === true) product.entryState = 'verified';
-    if (offProduct) {
-      product.image = offProduct.image; // photo from Open Food Facts, values from the label
-      product.offUrl = offProduct.offUrl;
-      product.photoFromOff = Boolean(offProduct.image);
-      // Nothing typed about ingredients: use what Open Food Facts knows, so additives are still checked.
-      if (!product.ingredientsKnown && offProduct.ingredientsKnown) {
-        product.ingredientsKnown = true;
-        product.additives = offProduct.additives;
-      }
-      if (!product.categories.length) product.categories = offProduct.categories || [];
-      if (product.fruitVegNuts == null) product.fruitVegNuts = offProduct.fruitVegNuts ?? null;
-    }
+    if (offProduct) addOffDetails(product, offProduct);
     // For the audit's "free databases alone" figure: did Open Food Facts have complete values too?
     product.offComplete = offProduct
       ? offProduct.completeness.present === offProduct.completeness.total : false;
@@ -218,6 +223,21 @@ export async function findProduct(barcode) {
     off.product.disputed = false;
   }
   return off;
+}
+
+// Photo, ingredients and categories from Open Food Facts on one of our entries (values stay from the label).
+// `other` can also be a product already on screen that got these from Open Food Facts.
+function addOffDetails(product, other) {
+  product.image = other.image || null;
+  product.offUrl = other.offUrl || null;
+  product.photoFromOff = Boolean(other.image);
+  // Nothing typed about ingredients: use what Open Food Facts knows, so additives are still checked.
+  if (!product.ingredientsKnown && other.ingredientsKnown) {
+    product.ingredientsKnown = true;
+    product.additives = other.additives;
+  }
+  if (!product.categories.length) product.categories = other.categories || [];
+  if (product.fruitVegNuts == null) product.fruitVegNuts = other.fruitVegNuts ?? null;
 }
 
 // Open Food Facts values in the shape of one of our entries, to compare them (per 100 g or ml).
