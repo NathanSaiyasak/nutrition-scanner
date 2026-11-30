@@ -263,6 +263,9 @@ body:has(#camera-error:not([hidden]))[data-screen="screen-start"] { background: 
 .product-text.is-open .alt-name[hidden] { display: none; }
 .product-text.can-open { cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 8px; }
 .product-text.can-open:focus-visible { outline: 2px solid var(--caramel); outline-offset: 2px; }
+.tags { display: flex; flex-wrap: wrap; gap: 6px; }
+.brand-tag.flavor-tag { background: transparent; box-shadow: inset 0 0 0 1px var(--sunken); }
+.form-sub { margin: -4px 0 14px; font-size: 14px; line-height: 20px; }
 .brand-tag { display: inline-block; font-size: 11px; line-height: 14px; font-weight: 700; color: var(--muted); background: var(--sunken); border-radius: 99px; padding: 4px 10px; margin-top: 2px; }
 .product-summary { display: flex; align-items: center; gap: 24px; margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--line); }
 
@@ -478,6 +481,11 @@ table.nutrition { width: 100%; border-collapse: collapse; font-size: 13px; margi
 .message p { color: var(--muted); margin: 0 0 8px; }
 .message .mono { font-size: 13px; }
 .add-hint { margin: 10px 0 14px; }
+/* Edit values (30 Nov 2026), under the lists of a product typed in from the label */
+.edit-box { margin: 20px 0 4px; }
+.edit-box .hint { font-size: 14px; line-height: 20px; margin: 0 0 10px; }
+.edit-box .btn { width: 100%; }
+#message-view[hidden] { display: none; }
 #message-add[hidden] + .add-hint { display: none; }
 .state-icon .mi { display: none; }
 #screen-message[data-kind="notfound"] .mi-notfound,

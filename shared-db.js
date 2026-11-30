@@ -10,11 +10,11 @@
 // with the Open Food Facts photo when there is one. Which of our entries is shown, and whether our
 // entries disagree, follows entry-state.js (27 Nov 2026; before that the newest entry won). Values are kept exactly as typed: a blank box stays
 // "not available", "<1" stays "<1".
-import { SHARED_DB_URL, SHARED_DB_KEY } from './config.js?v=r24';
-import { lookupProduct, NUTRIENTS } from './lookup.js?v=r24';
-import { ADD_FIELDS, countAddedValues } from './audit.js?v=r24';
-import { chooseEntry, entriesAgree } from './entry-state.js?v=r24';
-import { readAdditives } from './ingredients-read.js?v=r24';
+import { SHARED_DB_URL, SHARED_DB_KEY } from './config.js?v=r26';
+import { lookupProduct, NUTRIENTS } from './lookup.js?v=r26';
+import { ADD_FIELDS, countAddedValues } from './audit.js?v=r26';
+import { chooseEntry, entriesAgree } from './entry-state.js?v=r26';
+import { readAdditives } from './ingredients-read.js?v=r26';
 
 const ADDED_KEY = 'nutrition-scanner-added-products-v1';
 const PASSCODE_KEY = 'nutrition-scanner-contributor-passcode';
@@ -84,6 +84,7 @@ export async function keepAddedProduct(barcode, added) {
     kind: added.kind,
     seconds: added.seconds,
     name: added.name,
+    flavor: added.flavor || null,
     brand: added.brand,
     quantity: added.quantity,
     basis: added.basis,
@@ -169,6 +170,8 @@ function toDbRow(rec) {
     brand: rec.brand || null,
     quantity: rec.quantity || null,
     basis: rec.basis,
+    // Ignored by databases that haven't run supabase/add-flavor.sql yet; the rest still saves.
+    flavor: rec.flavor || null,
     serving_size: rec.servingSize || null,
     add_seconds: Number.isFinite(rec.seconds) ? rec.seconds : null,
     added_at: rec.savedAt,
@@ -277,6 +280,7 @@ function fromRow(r) {
     status: r.status === 'pending' ? 'pending' : 'verified',
     kind: r.kind,
     name: r.name,
+    flavor: r.flavor || null, // missing before supabase/add-flavor.sql
     brand: r.brand,
     quantity: r.quantity,
     basis: r.basis,
@@ -317,6 +321,7 @@ export function fromAdded(rec, source) {
     barcode: rec.barcode,
     name: rec.name || 'Unnamed product',
     altName: null,
+    flavor: rec.flavor || null,
     brands: rec.brand || null,
     quantity: rec.quantity || null,
     servingSize: perServing ? (rec.servingSize || null) : null,
@@ -334,6 +339,34 @@ export function fromAdded(rec, source) {
     additives: insCodes(rec.ingredients, rec.insNumbers),
     categories: [],
     fruitVegNuts: null,
+    // The values exactly as typed, so Edit values can fill the form in again (30 Nov 2026).
+    typed: {
+      name: rec.name || '', flavor: rec.flavor || null, brand: rec.brand || null, quantity: rec.quantity || null, basis: rec.basis,
+      servingSize: rec.servingSize || null, values: { ...(rec.values || {}) },
+      ingredients: rec.ingredients || null, insNumbers: rec.insNumbers || null,
+    },
+  };
+}
+
+/**
+ * What to fill the add form with when editing a product we typed in from the label (30 Nov 2026: Nathan forgot
+ * sodium and had to type everything again). Copies saved in History before this change have no `typed`, so
+ * the values are read back from the rows, which keep the numbers exactly as typed. null for Open Food Facts.
+ */
+export function typedEntry(product) {
+  if (!product || !(product.source === 'shared' || product.source === 'phone')) return null;
+  if (product.typed) return product.typed;
+  const perServing = product.basis === 'per serving';
+  const values = {};
+  for (const [field, rowKey] of Object.entries(FIELD_TO_ROW)) {
+    const row = product.rows.find((r) => r.key === rowKey);
+    const v = row ? (perServing ? row.perServing : row.per100) : null;
+    values[field] = v == null ? null : row.lessThan ? `<${v}` : v;
+  }
+  return {
+    name: product.name || '', flavor: product.flavor || null, brand: product.brands || null, quantity: product.quantity || null,
+    basis: product.basis || 'per serving', servingSize: product.servingSize || null, values,
+    ingredients: null, insNumbers: null,
   };
 }
 

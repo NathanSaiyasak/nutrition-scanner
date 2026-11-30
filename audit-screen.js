@@ -3,11 +3,11 @@
 import {
   loadLog, clearLog, summarise, toCsv, csvFileName, localDateTime, fixList,
   ADD_TARGET_SECONDS, SMALL_SAMPLE,
-} from './audit.js?v=r24';
+} from './audit.js?v=r26';
 import {
   sharedConfigured, getPasscode, savePasscode, forgetPasscode, sendWaiting, waitingCount,
-} from './shared-db.js?v=r24';
-import { t } from './i18n.js?v=r24';
+} from './shared-db.js?v=r26';
+import { t } from './i18n.js?v=r26';
 
 const $ = (id) => document.getElementById(id);
 
