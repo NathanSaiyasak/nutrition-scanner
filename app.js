@@ -1,19 +1,19 @@
 // app.js — the screens. Shows one screen at a time: start, loading, product, message,
 // and (v0.2) the timed add form and the audit summary.
 // All product text goes in with textContent (never innerHTML), so odd data can't break the page.
-import { findProduct, keepAddedProduct, productFromTyped, typedEntry, sendWaiting, countScan, newCheckId, shareLabelCheck } from './shared-db.js?v=r25';
-import { startScanner, scanPhoto } from './scanner.js?v=r25';
-import { logScan, askToKeepData, setLabelCheck } from './audit.js?v=r25';
-import { openAddForm, stopAddTimer } from './add-form.js?v=r25';
-import { renderAudit } from './audit-screen.js?v=r25';
-import { buildView, servingText } from './nutrition-view.js?v=r25';
-import { computeScore, SCORE_TEXT } from './score.js?v=r25';
-import { buildGauge, setupDropdown } from './dropdown.js?v=r25';
-import { loadHistory, addToHistory, clearHistory } from './history.js?v=r25';
-import { loadFavorites, isFavorite, addFavorite, removeFavorite, restoreFavorite, refreshFavorite } from './favorites.js?v=r25';
-import { t, lang, locale, setLang, applyStatic } from './i18n.js?v=r25';
-import { initToday, renderToday, updateTodayButton, openAmountSheet, todayDateText } from './today-screen.js?v=r25';
-import { removeEntry, dayKey } from './today.js?v=r25';
+import { findProduct, keepAddedProduct, productFromTyped, typedEntry, sendWaiting, countScan, newCheckId, shareLabelCheck } from './shared-db.js?v=r26';
+import { startScanner, scanPhoto } from './scanner.js?v=r26';
+import { logScan, askToKeepData, setLabelCheck } from './audit.js?v=r26';
+import { openAddForm, stopAddTimer } from './add-form.js?v=r26';
+import { renderAudit } from './audit-screen.js?v=r26';
+import { buildView, servingText } from './nutrition-view.js?v=r26';
+import { computeScore, SCORE_TEXT } from './score.js?v=r26';
+import { buildGauge, setupDropdown } from './dropdown.js?v=r26';
+import { loadHistory, addToHistory, clearHistory } from './history.js?v=r26';
+import { loadFavorites, isFavorite, addFavorite, removeFavorite, restoreFavorite, refreshFavorite } from './favorites.js?v=r26';
+import { t, lang, locale, setLang, applyStatic } from './i18n.js?v=r26';
+import { initToday, renderToday, updateTodayButton, openAmountSheet, todayDateText } from './today-screen.js?v=r26';
+import { removeEntry, dayKey } from './today.js?v=r26';
 
 // Fill the page's fixed text in the chosen language (English or Thai) before anything is shown.
 applyStatic();
@@ -313,7 +313,7 @@ export async function handleBarcode(barcode, how = { method: 'typed' }) {
     readSeconds: how.readSeconds,
     result: product ? 'found' : result.kind === 'not-found' ? 'not-found' : 'error',
     errorKind: product || result.kind === 'not-found' ? null : result.kind,
-    productName: product ? product.name : null,
+    productName: product ? (product.flavor ? `${product.name} · ${product.flavor}` : product.name) : null,
     source: product ? product.source : null,
     offComplete: product ? (product.source === 'off' ? product.completeness.present === product.completeness.total : product.offComplete) : null,
     valuesPresent: product ? product.completeness.present : null,
@@ -419,6 +419,8 @@ function renderProduct(p) {
   const brand = p.brands ? p.brands.split(',')[0].trim() : '';
   $('product-brand').textContent = brand;
   $('product-brand').hidden = !brand;
+  $('product-flavor').textContent = p.flavor || '';
+  $('product-flavor').hidden = !p.flavor;
   $('product-barcode').textContent = t('common.barcode', { code: p.barcode });
   renderSource(p);
   favProduct = p;
@@ -1050,7 +1052,7 @@ function productRow(item, onOpen, options = {}) {
   text.append(el('span', 'history-name', p.name));
   const brand = p.brands ? p.brands.split(',')[0].trim() : '';
   const time = options.showTime === false ? '' : timeText(item.savedAt);
-  const meta = [brand, time].filter(Boolean).join(' · ');
+  const meta = [brand, p.flavor, time].filter(Boolean).join(' · ');
   if (meta) text.append(el('span', 'history-meta', meta));
 
   button.append(photo, text);

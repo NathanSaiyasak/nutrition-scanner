@@ -2,8 +2,8 @@
 // app.js shows the screen after calling openAddForm. A hidden timer measures the "manual add in 3 minutes or less" pass mark
 // (shown in the Audit log, not on the form: UX review item 10, 26 Nov 2026). Values are stored exactly
 // as typed: a blank box stays blank (not on the label), never 0.
-import { ADD_FIELDS, attachAddedProduct } from './audit.js?v=r25';
-import { t } from './i18n.js?v=r25';
+import { ADD_FIELDS, attachAddedProduct } from './audit.js?v=r26';
+import { t } from './i18n.js?v=r26';
 
 // Add-form field key → label text key in strings.js.
 const LABEL_KEY = {
@@ -59,6 +59,7 @@ export function openAddForm({ entry, barcode, mode = 'new', name = '', prefill =
 
 function fillForm(p) {
   $('add-name').value = p.name || '';
+  $('add-flavor').value = p.flavor || '';
   $('add-brand').value = p.brand || '';
   $('add-quantity').value = p.quantity || '';
   const radio = $('add-form').querySelector(`input[name="basis"][value="${p.basis}"]`);
@@ -155,6 +156,7 @@ $('add-form').addEventListener('submit', (event) => {
     kind: current.mode,
     seconds,
     name,
+    flavor: $('add-flavor').value.trim() || null, // optional (30 Nov 2026)
     brand: $('add-brand').value.trim() || null,
     quantity: $('add-quantity').value.trim() || null,
     basis: b,

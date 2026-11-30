@@ -8,9 +8,9 @@
 import {
   TODAY_KEYS, DAILY, UNITS, statusOf, dayKey, dayDate, shiftDay, loadEntries, entriesFor, addEntry,
   removeEntry, restoreEntry, addedOn, totals, amountChoices, valuesFor,
-} from './today.js?v=r25';
-import { t, locale } from './i18n.js?v=r25';
-import { setupDropdown } from './dropdown.js?v=r25';
+} from './today.js?v=r26';
+import { t, locale } from './i18n.js?v=r26';
+import { setupDropdown } from './dropdown.js?v=r26';
 
 const $ = (id) => document.getElementById(id);
 const SVG_NS = 'http://www.w3.org/2000/svg';
@@ -631,7 +631,7 @@ function addFromSheet(day) {
   })();
   const brand = product.brands ? product.brands.split(',')[0].trim() : '';
   const saved = addEntry({
-    at: at.toISOString(), day, barcode: product.barcode, name: product.name, brand, image: product.image || null,
+    at: at.toISOString(), day, barcode: product.barcode, name: product.flavor ? `${product.name} · ${product.flavor}` : product.name, brand, image: product.image || null,
     choice: selected, amount: choices.mode === 'amount' ? amount : null, unit: choices.unit, drink: choices.drink, values,
   });
   closeSheet();

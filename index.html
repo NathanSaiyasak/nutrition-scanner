@@ -8,7 +8,7 @@
   <title>Bettr</title>
   <link rel="preload" href="fonts/LINESeedSansTH-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/LINESeedSansTH-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=r25">
+  <link rel="stylesheet" href="style.css?v=r26">
   <!-- Installable web app (28 Nov 2026): name, icons and full-screen mode for the home screen. -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -158,7 +158,7 @@
           <div class="product-text">
             <h2 id="product-name"></h2>
             <p id="product-name-alt" class="alt-name" hidden></p>
-            <span id="product-brand" class="brand-tag" hidden></span>
+            <span class="tags"><span id="product-brand" class="brand-tag" hidden></span><span id="product-flavor" class="brand-tag flavor-tag" hidden></span></span>
           </div>
           <div class="card-actions">
             <!-- Add to today (28 Nov 2026, Figma T1): a plus above the heart. After adding it shows a tick;
@@ -395,6 +395,11 @@
         <input id="add-name" type="text" maxlength="200">
         <p id="add-name-error" class="field-error" hidden data-i18n="form.nameError">Please type the product name.</p>
 
+        <!-- Flavor (30 Nov 2026): optional, for products that are the same except for the flavor. -->
+        <label for="add-flavor"><span data-i18n="form.flavor">Flavor</span> <span class="req" data-i18n="form.optional">(optional)</span></label>
+        <input id="add-flavor" type="text" maxlength="100" placeholder="e.g. Matcha" data-i18n-attr="placeholder:form.flavorPlaceholder">
+        <p class="hint form-sub" data-i18n="form.flavorHint">Only if the same product comes in other flavors.</p>
+
         <div class="two">
           <div>
             <label for="add-brand" data-i18n="form.brand">Brand</label>
@@ -608,7 +613,7 @@
 
   <!-- Barcode reader for phones without a built-in one (e.g. iPhone). MIT licence, see vendor/LICENSES.txt -->
   <script src="vendor/barcode-detector-ponyfill.js"></script>
-  <script type="module" src="app.js?v=r25"></script>
-  <script type="module" src="install.js?v=r25"></script>
+  <script type="module" src="app.js?v=r26"></script>
+  <script type="module" src="install.js?v=r26"></script>
 </body>
 </html>

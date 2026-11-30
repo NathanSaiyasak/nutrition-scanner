@@ -201,7 +201,7 @@ export function fixList(log, max = 30) {
     const item = byBarcode.get(row.barcode) || { barcode: row.barcode, scans: 0, latest: null, name: null };
     item.scans += 1;
     item.latest = row;
-    item.name = row.productName || row.added?.name || item.name;
+    item.name = row.productName || (row.added?.name && (row.added.flavor ? `${row.added.name} · ${row.added.flavor}` : row.added.name)) || item.name;
     byBarcode.set(row.barcode, item);
   }
   const items = [];
@@ -249,6 +249,7 @@ const CSV_COLUMNS = [
   ['add_seconds', (r) => r.added?.seconds],
   ['add_within_3_min', (r) => (r.added ? yesNo(r.added.seconds <= ADD_TARGET_SECONDS) : '')],
   ['added_name', (r) => r.added?.name],
+  ['added_flavor', (r) => r.added?.flavor],
   ['added_brand', (r) => r.added?.brand],
   ['added_quantity', (r) => r.added?.quantity],
   ['added_values_per', (r) => r.added?.basis],
