@@ -1,19 +1,19 @@
 // app.js — the screens. Shows one screen at a time: start, loading, product, message,
 // and (v0.2) the timed add form and the audit summary.
 // All product text goes in with textContent (never innerHTML), so odd data can't break the page.
-import { findProduct, keepAddedProduct, sendWaiting, countScan, newCheckId, shareLabelCheck } from './shared-db.js?v=r23';
-import { startScanner, scanPhoto } from './scanner.js?v=r23';
-import { logScan, askToKeepData, setLabelCheck } from './audit.js?v=r23';
-import { openAddForm, stopAddTimer } from './add-form.js?v=r23';
-import { renderAudit } from './audit-screen.js?v=r23';
-import { buildView, servingText } from './nutrition-view.js?v=r23';
-import { computeScore, SCORE_TEXT } from './score.js?v=r23';
-import { buildGauge, setupDropdown } from './dropdown.js?v=r23';
-import { loadHistory, addToHistory, clearHistory } from './history.js?v=r23';
-import { loadFavorites, isFavorite, addFavorite, removeFavorite, restoreFavorite, refreshFavorite } from './favorites.js?v=r23';
-import { t, lang, locale, setLang, applyStatic } from './i18n.js?v=r23';
-import { initToday, renderToday, updateTodayButton, openAmountSheet, todayDateText } from './today-screen.js?v=r23';
-import { removeEntry, dayKey } from './today.js?v=r23';
+import { findProduct, keepAddedProduct, productFromTyped, sendWaiting, countScan, newCheckId, shareLabelCheck } from './shared-db.js?v=r24';
+import { startScanner, scanPhoto } from './scanner.js?v=r24';
+import { logScan, askToKeepData, setLabelCheck } from './audit.js?v=r24';
+import { openAddForm, stopAddTimer } from './add-form.js?v=r24';
+import { renderAudit } from './audit-screen.js?v=r24';
+import { buildView, servingText } from './nutrition-view.js?v=r24';
+import { computeScore, SCORE_TEXT } from './score.js?v=r24';
+import { buildGauge, setupDropdown } from './dropdown.js?v=r24';
+import { loadHistory, addToHistory, clearHistory } from './history.js?v=r24';
+import { loadFavorites, isFavorite, addFavorite, removeFavorite, restoreFavorite, refreshFavorite } from './favorites.js?v=r24';
+import { t, lang, locale, setLang, applyStatic } from './i18n.js?v=r24';
+import { initToday, renderToday, updateTodayButton, openAmountSheet, todayDateText } from './today-screen.js?v=r24';
+import { removeEntry, dayKey } from './today.js?v=r24';
 
 // Fill the page's fixed text in the chosen language (English or Thai) before anything is shown.
 applyStatic();
@@ -807,6 +807,12 @@ function startAdd(mode) {
     name: mode === 'correction' && currentProduct ? currentProduct.name : '',
     onDone: (seconds, added) => {
       const barcode = lastBarcode;
+      // Show the typed values in History and Favorites now, not the older copy from before (30 Nov 2026).
+      const typed = productFromTyped(barcode, added, mode === 'correction' ? currentProduct : null);
+      if (typed.hasNutrition) {
+        addToHistory(typed);
+        refreshFavorite(typed);
+      }
       showMessage(t(mode === 'correction' ? 'msg.valuesSaved' : 'msg.productAdded'),
         t('msg.thanks'), barcode, true); // the time is kept in the Audit log, not shown to shoppers
       for (const el of document.querySelectorAll('.saved-note')) el.hidden = true;
