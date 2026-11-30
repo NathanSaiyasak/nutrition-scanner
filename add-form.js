@@ -2,8 +2,8 @@
 // app.js shows the screen after calling openAddForm. A hidden timer measures the "manual add in 3 minutes or less" pass mark
 // (shown in the Audit log, not on the form: UX review item 10, 26 Nov 2026). Values are stored exactly
 // as typed: a blank box stays blank (not on the label), never 0.
-import { ADD_FIELDS, attachAddedProduct } from './audit.js?v=r24';
-import { t } from './i18n.js?v=r24';
+import { ADD_FIELDS, attachAddedProduct } from './audit.js?v=r25';
+import { t } from './i18n.js?v=r25';
 
 // Add-form field key → label text key in strings.js.
 const LABEL_KEY = {
@@ -40,11 +40,14 @@ for (const f of FORM_FIELDS) {
 
 // mode: 'new' (not in Open Food Facts) or 'correction' (found, but missing values or
 // different from the label). For a correction the product name is filled in to save time.
-export function openAddForm({ entry, barcode, mode = 'new', name = '', onDone, onCancel }) {
+// prefill: the values typed before (shared-db.js typedEntry), when editing a product we already added. Only the
+// missing or wrong boxes then need typing. It saves as a correction to the same barcode (30 Nov 2026).
+export function openAddForm({ entry, barcode, mode = 'new', name = '', prefill = null, onDone, onCancel }) {
   current = { entry, barcode, mode, onDone, onCancel };
   $('add-form').reset();
-  $('add-title').textContent = t(mode === 'correction' ? 'form.correctTitle' : 'form.addTitle');
+  $('add-title').textContent = t(prefill ? 'form.editTitle' : mode === 'correction' ? 'form.correctTitle' : 'form.addTitle');
   $('add-name').value = name;
+  if (prefill) fillForm(prefill);
   for (const el of $('add-form').querySelectorAll('.invalid')) el.classList.remove('invalid');
   for (const id of ['add-name-error', 'add-number-error', 'add-save-error']) $(id).hidden = true;
   clearPhoto();
@@ -52,6 +55,21 @@ export function openAddForm({ entry, barcode, mode = 'new', name = '', onDone, o
   $('add-barcode').textContent = barcode;
 
   startedAt = Date.now();
+}
+
+function fillForm(p) {
+  $('add-name').value = p.name || '';
+  $('add-brand').value = p.brand || '';
+  $('add-quantity').value = p.quantity || '';
+  const radio = $('add-form').querySelector(`input[name="basis"][value="${p.basis}"]`);
+  if (radio) radio.checked = true;
+  $('add-serving').value = p.servingSize || '';
+  for (const f of FORM_FIELDS) {
+    const v = p.values ? p.values[f.key] : null;
+    $(`add-${f.key}`).value = v == null ? '' : String(v);
+  }
+  $('add-ingredients').value = p.ingredients || '';
+  $('add-ins').value = p.insNumbers || '';
 }
 
 export function stopAddTimer() {
@@ -146,7 +164,8 @@ $('add-form').addEventListener('submit', (event) => {
     ingredients: $('add-ingredients').value.trim() || null,
     insNumbers: $('add-ins').value.trim() || null,
   };
-  const saved = attachAddedProduct(current.entry, added);
+  // Opened from History or Favorites there is no audit log entry to attach the timing to; it still saves.
+  const saved = current.entry == null ? true : attachAddedProduct(current.entry, added);
   if (!saved) {
     $('add-save-error').hidden = false;
     return;

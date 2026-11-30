@@ -478,6 +478,11 @@ table.nutrition { width: 100%; border-collapse: collapse; font-size: 13px; margi
 .message p { color: var(--muted); margin: 0 0 8px; }
 .message .mono { font-size: 13px; }
 .add-hint { margin: 10px 0 14px; }
+/* Edit values (30 Nov 2026), under the lists of a product typed in from the label */
+.edit-box { margin: 20px 0 4px; }
+.edit-box .hint { font-size: 14px; line-height: 20px; margin: 0 0 10px; }
+.edit-box .btn { width: 100%; }
+#message-view[hidden] { display: none; }
 #message-add[hidden] + .add-hint { display: none; }
 .state-icon .mi { display: none; }
 #screen-message[data-kind="notfound"] .mi-notfound,

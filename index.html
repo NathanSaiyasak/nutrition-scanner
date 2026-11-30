@@ -8,7 +8,7 @@
   <title>Bettr</title>
   <link rel="preload" href="fonts/LINESeedSansTH-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/LINESeedSansTH-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=r24">
+  <link rel="stylesheet" href="style.css?v=r25">
   <!-- Installable web app (28 Nov 2026): name, icons and full-screen mode for the home screen. -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -201,6 +201,11 @@
         <p class="cant-add" data-i18n="today.cantAdd">You can add it to today once it has nutrition facts</p>
       </div>
       <div id="groups"></div>
+      <!-- Edit values (30 Nov 2026): fix or finish a product we typed in from the label, with the form filled in. -->
+      <div id="edit-box" class="edit-box" hidden>
+        <p id="edit-hint" class="hint" data-i18n="edit.hint">Missed a value from the label? Add it here, the rest is already filled in.</p>
+        <button id="edit-values" class="btn btn-secondary" type="button" data-i18n="edit.button">Edit values</button>
+      </div>
 
       <p class="attribution">
         <span id="source-off"><span data-i18n="attr.offBefore">Nutrition data from</span> <a id="off-link" href="https://world.openfoodfacts.org" target="_blank" rel="noopener">Open Food Facts</a>
@@ -261,6 +266,7 @@
       </div>
       <div class="message-actions">
         <button id="message-retry" class="btn btn-primary" type="button" hidden data-i18n="msg.retry">Try again</button>
+        <button id="message-view" class="btn btn-primary" type="button" hidden data-i18n="msg.viewResult">See the result</button>
         <button id="message-add" class="btn btn-primary" type="button" hidden data-i18n="msg.add">Add this product</button>
         <p id="message-add-hint" class="hint center add-hint" data-i18n="msg.addHint">Takes about 2 minutes. You need the nutrition label on the pack.</p>
         <button class="btn btn-secondary again" type="button" data-i18n="result.again">Scan another</button>
@@ -602,7 +608,7 @@
 
   <!-- Barcode reader for phones without a built-in one (e.g. iPhone). MIT licence, see vendor/LICENSES.txt -->
   <script src="vendor/barcode-detector-ponyfill.js"></script>
-  <script type="module" src="app.js?v=r24"></script>
-  <script type="module" src="install.js?v=r24"></script>
+  <script type="module" src="app.js?v=r25"></script>
+  <script type="module" src="install.js?v=r25"></script>
 </body>
 </html>

@@ -1,19 +1,19 @@
 // app.js — the screens. Shows one screen at a time: start, loading, product, message,
 // and (v0.2) the timed add form and the audit summary.
 // All product text goes in with textContent (never innerHTML), so odd data can't break the page.
-import { findProduct, keepAddedProduct, productFromTyped, sendWaiting, countScan, newCheckId, shareLabelCheck } from './shared-db.js?v=r24';
-import { startScanner, scanPhoto } from './scanner.js?v=r24';
-import { logScan, askToKeepData, setLabelCheck } from './audit.js?v=r24';
-import { openAddForm, stopAddTimer } from './add-form.js?v=r24';
-import { renderAudit } from './audit-screen.js?v=r24';
-import { buildView, servingText } from './nutrition-view.js?v=r24';
-import { computeScore, SCORE_TEXT } from './score.js?v=r24';
-import { buildGauge, setupDropdown } from './dropdown.js?v=r24';
-import { loadHistory, addToHistory, clearHistory } from './history.js?v=r24';
-import { loadFavorites, isFavorite, addFavorite, removeFavorite, restoreFavorite, refreshFavorite } from './favorites.js?v=r24';
-import { t, lang, locale, setLang, applyStatic } from './i18n.js?v=r24';
-import { initToday, renderToday, updateTodayButton, openAmountSheet, todayDateText } from './today-screen.js?v=r24';
-import { removeEntry, dayKey } from './today.js?v=r24';
+import { findProduct, keepAddedProduct, productFromTyped, typedEntry, sendWaiting, countScan, newCheckId, shareLabelCheck } from './shared-db.js?v=r25';
+import { startScanner, scanPhoto } from './scanner.js?v=r25';
+import { logScan, askToKeepData, setLabelCheck } from './audit.js?v=r25';
+import { openAddForm, stopAddTimer } from './add-form.js?v=r25';
+import { renderAudit } from './audit-screen.js?v=r25';
+import { buildView, servingText } from './nutrition-view.js?v=r25';
+import { computeScore, SCORE_TEXT } from './score.js?v=r25';
+import { buildGauge, setupDropdown } from './dropdown.js?v=r25';
+import { loadHistory, addToHistory, clearHistory } from './history.js?v=r25';
+import { loadFavorites, isFavorite, addFavorite, removeFavorite, restoreFavorite, refreshFavorite } from './favorites.js?v=r25';
+import { t, lang, locale, setLang, applyStatic } from './i18n.js?v=r25';
+import { initToday, renderToday, updateTodayButton, openAmountSheet, todayDateText } from './today-screen.js?v=r25';
+import { removeEntry, dayKey } from './today.js?v=r25';
 
 // Fill the page's fixed text in the chosen language (English or Thai) before anything is shown.
 applyStatic();
@@ -370,6 +370,7 @@ function showSavedNote(entry) {
 // kind picks the icon: 'notfound' (a box), 'error' (no connection) or 'done' (a tick).
 export function showMessage(title, text, barcode, done = false, kind = done ? 'done' : 'notfound') {
   $('message-share').hidden = true;
+  $('message-view').hidden = true;
   if (done) { $('message-retry').hidden = true; $('message-add').hidden = true; } // nothing left to add once saved
   $('screen-message').dataset.done = String(done);
   $('screen-message').dataset.kind = kind;
@@ -460,6 +461,7 @@ function renderProduct(p) {
   renderScore(computeScore(view), view);
   renderGroups(view);
   renderChecks(view, p);
+  updateEditBox(p);
 
   show('screen-product');
 }
@@ -797,14 +799,33 @@ function updateProductAdd() {
     : t('audit.addTimed');
 }
 
+// ---------- Edit values (30 Nov 2026) ----------
+// A product we typed in from the label can be finished or fixed without typing it all again: the form opens
+// with the saved values, and Save keeps a correction for the same barcode. Works from a scan, History or Favorites.
+function updateEditBox(p) {
+  const prefill = typedEntry(p);
+  $('edit-box').hidden = !prefill;
+  if (!prefill) return;
+  const missing = p.completeness.present < p.completeness.total;
+  $('edit-hint').textContent = t(missing ? 'edit.hint' : 'edit.hintFix');
+}
+$('edit-values').addEventListener('click', () => {
+  lastScreen = 'screen-product';
+  startAdd('correction', typedEntry(currentProduct));
+});
+
 // ---------- v0.2: timed add form and audit screen ----------
-function startAdd(mode) {
-  if (currentEntry === null) return;
+// prefill (Edit values) also opens the form for a product reopened from History or Favorites, which has no
+// audit log entry; the other buttons need one.
+let savedProduct = null; // the product just built from the typed values, for See the result
+function startAdd(mode, prefill = null) {
+  if (currentEntry === null && !prefill) return;
   openAddForm({
     entry: currentEntry,
     barcode: lastBarcode,
     mode,
     name: mode === 'correction' && currentProduct ? currentProduct.name : '',
+    prefill,
     onDone: (seconds, added) => {
       const barcode = lastBarcode;
       // Show the typed values in History and Favorites now, not the older copy from before (30 Nov 2026).
@@ -815,6 +836,8 @@ function startAdd(mode) {
       }
       showMessage(t(mode === 'correction' ? 'msg.valuesSaved' : 'msg.productAdded'),
         t('msg.thanks'), barcode, true); // the time is kept in the Audit log, not shown to shoppers
+      savedProduct = typed.hasNutrition ? typed : null;
+      $('message-view').hidden = !savedProduct;
       for (const el of document.querySelectorAll('.saved-note')) el.hidden = true;
       shareNote(t('msg.saving'));
       keepAddedProduct(barcode, added).then((r) => {
@@ -847,6 +870,14 @@ let lastScreen = 'screen-start';
 $('message-add').addEventListener('click', () => { lastScreen = 'screen-message'; startAdd('new'); });
 $('product-add').addEventListener('click', () => { lastScreen = 'screen-product'; startAdd('correction'); });
 $('no-nutrition-add').addEventListener('click', () => { lastScreen = 'screen-product'; startAdd('correction'); });
+// See the result: the product as just saved, with its new score. Not a new scan, so it isn't counted again.
+$('message-view').addEventListener('click', () => {
+  if (!savedProduct) return;
+  currentProduct = savedProduct;
+  for (const note of document.querySelectorAll('.saved-note')) note.hidden = true;
+  renderProduct(savedProduct);
+  updateProductAdd();
+});
 $('message-retry').addEventListener('click', () => { if (lastBarcode) handleBarcode(lastBarcode, lastHow); });
 
 // ---------- More menu (Bettr Figma M1) ----------
