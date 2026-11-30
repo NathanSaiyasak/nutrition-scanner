@@ -2,8 +2,10 @@
 // app.js shows the screen after calling openAddForm. A hidden timer measures the "manual add in 3 minutes or less" pass mark
 // (shown in the Audit log, not on the form: UX review item 10, 26 Nov 2026). Values are stored exactly
 // as typed: a blank box stays blank (not on the label), never 0.
-import { ADD_FIELDS, attachAddedProduct } from './audit.js?v=r28';
-import { t } from './i18n.js?v=r28';
+import { ADD_FIELDS, attachAddedProduct } from './audit.js?v=r29';
+import { t } from './i18n.js?v=r29';
+import { getPasscode, sharedConfigured } from './shared-db.js?v=r29';
+import { MAX_PHOTOS, shrinkPhoto, readLabel, cleanReading } from './label-read.js?v=r29';
 
 // Add-form field key → label text key in strings.js.
 const LABEL_KEY = {
@@ -15,7 +17,8 @@ const $ = (id) => document.getElementById(id);
 
 let startedAt = 0;
 let current = null; // { entry, barcode, onDone, onCancel }
-let photoUrl = null;
+let photos = []; // { file, url } label photos on screen only, never uploaded except to the reader, never saved
+let readToken = 0; // a newer read (or closing the form) makes an older answer arrive to nothing
 
 // The boxes follow the order of a Thai nutrition label (UX review item 10). Salt has no box: Thai labels
 // print sodium only, and sodium counts for salt in the completeness check (audit.js).
@@ -79,7 +82,9 @@ export function openAddForm({ entry, barcode, mode = 'new', name = '', prefill =
   if (prefill) fillForm(prefill);
   for (const el of $('add-form').querySelectorAll('.invalid')) el.classList.remove('invalid');
   for (const id of ['add-name-error', 'add-number-error', 'add-save-error']) $(id).hidden = true;
-  clearPhoto();
+  clearPhotos();
+  clearUnsure();
+  setupChoice();
   updateServingRow();
   $('add-barcode').textContent = barcode;
 
@@ -105,7 +110,7 @@ function fillForm(p) {
 }
 
 export function stopAddTimer() {
-  clearPhoto();
+  clearPhotos();
 }
 
 function elapsedSeconds() {
@@ -124,21 +129,169 @@ for (const radio of document.querySelectorAll('input[name="basis"]')) {
   radio.addEventListener('change', updateServingRow);
 }
 
-// ---------- Label photo: shown on screen only, never uploaded or saved ----------
-$('label-photo-input').addEventListener('change', (event) => {
-  const file = event.target.files && event.target.files[0];
-  event.target.value = '';
-  if (!file) return;
-  clearPhoto();
-  photoUrl = URL.createObjectURL(file);
-  $('label-photo').src = photoUrl;
-  $('label-photo').hidden = false;
+// ---------- Label photo and the AI label reader (30 Nov 2026) ----------
+// With the contributor passcode on this phone, the photo goes to the reader on our server, which fills
+// the boxes. Without it, the photo is only shown here to read from, as before. Either way nothing is
+// saved until the person checks the boxes and taps Save, and the photo itself is never stored.
+function readerAvailable() {
+  return sharedConfigured() && !!getPasscode();
+}
+
+function setupChoice() {
+  const ai = readerAvailable();
+  $('fill-choice').hidden = false;
+  $('fill-photo-title').textContent = t(ai ? 'reader.photoBtn' : 'reader.photoOnly');
+  $('fill-photo-sub').textContent = t(ai ? 'reader.photoBtnSub' : 'reader.photoOnlySub');
+  $('fill-privacy').textContent = t(ai ? 'reader.privacy' : 'form.photoSub');
+  setStatus(null);
+}
+
+$('fill-type').addEventListener('click', () => {
+  $('fill-choice').hidden = true;
+  $('add-name').focus();
 });
-function clearPhoto() {
-  if (photoUrl) URL.revokeObjectURL(photoUrl);
-  photoUrl = null;
-  $('label-photo').removeAttribute('src');
-  $('label-photo').hidden = true;
+
+$('label-photo-input').addEventListener('change', (event) => {
+  const files = Array.from(event.target.files || []).filter((f) => f.type.startsWith('image/') || !f.type);
+  event.target.value = '';
+  if (!files.length || !current) return;
+  const room = MAX_PHOTOS - photos.length;
+  for (const file of files.slice(0, room)) photos.push({ file, url: URL.createObjectURL(file) });
+  showPhotos();
+  $('fill-choice').hidden = true;
+  if (readerAvailable()) startReading(files.length > room);
+  else if (files.length > room) setStatus('reader.tooMany', 'is-done');
+});
+
+function showPhotos() {
+  const box = $('label-photos');
+  box.replaceChildren(...photos.map((p) => {
+    const img = document.createElement('img');
+    img.src = p.url;
+    img.alt = t('form.photoAlt');
+    return img;
+  }));
+  $('label-photos-wrap').hidden = photos.length === 0;
+  $('add-photo-more').hidden = photos.length >= MAX_PHOTOS;
+  $('read-again').hidden = true;
+}
+
+function toggleBig() { $('label-photos').classList.toggle('is-big'); }
+$('label-photos').addEventListener('click', toggleBig);
+$('label-photos').addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleBig(); }
+});
+$('remove-photos').addEventListener('click', () => {
+  clearPhotos();
+  setupChoice();
+});
+$('read-again').addEventListener('click', () => startReading(false));
+
+function clearPhotos() {
+  readToken += 1;
+  for (const p of photos) URL.revokeObjectURL(p.url);
+  photos = [];
+  $('label-photos').replaceChildren();
+  $('label-photos').classList.remove('is-big');
+  $('label-photos-wrap').hidden = true;
+  setStatus(null);
+}
+
+function setStatus(key, tone = '') {
+  const el = $('reader-status');
+  el.hidden = !key;
+  el.className = `reader-status ${tone}`.trim();
+  el.textContent = key ? t(key) : '';
+}
+
+const REASON_KEY = {
+  'not-set-up': 'reader.notSetUp', 'wrong-passcode': 'reader.wrongPasscode', limit: 'reader.limit',
+  busy: 'reader.busy', unreadable: 'reader.unreadable', offline: 'reader.offline', error: 'reader.error',
+};
+
+async function startReading(tooMany) {
+  const token = ++readToken;
+  $('read-again').hidden = true;
+  setStatus('reader.reading', 'is-busy');
+  let shrunk;
+  try {
+    shrunk = await Promise.all(photos.map((p) => shrinkPhoto(p.file)));
+  } catch {
+    if (token === readToken) failReading('unreadable');
+    return;
+  }
+  const result = await readLabel(shrunk, getPasscode());
+  if (token !== readToken || !current) return; // the form was closed or the photos changed meanwhile
+  if (!result.ok) { failReading(result.reason); return; }
+  const cleaned = cleanReading(result.reading);
+  if (!cleaned.label) { failReading('notLabel'); return; }
+  applyReading(cleaned);
+  setStatus(cleaned.unsure.size ? 'reader.filledUnsure' : 'reader.filled', 'is-done');
+  if (tooMany) $('reader-status').textContent += ` ${t('reader.tooMany')}`;
+}
+
+function failReading(reason) {
+  setStatus(reason === 'notLabel' ? 'reader.notLabel' : REASON_KEY[reason] || 'reader.error', 'is-error');
+  // Trying again only helps when the problem may pass; "limit", "not set up" and a wrong passcode won't.
+  $('read-again').hidden = !['offline', 'busy', 'error', 'unreadable', 'notLabel'].includes(reason);
+}
+
+// Fill the form from the reading. Text boxes are filled only when empty, so nothing typed is lost.
+// Nutrient boxes take the label's value; a box the reader found blank stays as it is (blank stays blank,
+// and a value typed by hand is kept but marked). Boxes the reader wasn't sure of are marked "Check this".
+function applyReading({ fields, values, unsure }) {
+  clearUnsure();
+  const fillIfEmpty = (id, v) => { if (v && !$(id).value.trim()) $(id).value = v; };
+  fillIfEmpty('add-name', fields.name);
+  fillIfEmpty('add-brand', fields.brand);
+  fillIfEmpty('add-quantity', fields.quantity);
+  fillIfEmpty('add-ingredients', fields.ingredients);
+  fillIfEmpty('add-ins', fields.insNumbers);
+  if (fields.basis) {
+    const radio = $('add-form').querySelector(`input[name="basis"][value="${fields.basis}"]`);
+    if (radio) radio.checked = true;
+  }
+  updateServingRow();
+  if (fields.servingSize) $('add-serving').value = fields.servingSize;
+  for (const f of FORM_FIELDS) {
+    const input = $(`add-${f.key}`);
+    const v = values[f.key];
+    if (v == null) {
+      // Kept as it is. Marked when something was typed by hand, or when the reader saw a value it couldn't read.
+      if (input.value.trim() || unsure.has(f.key)) markUnsure(input.closest('.num-box'));
+      continue;
+    }
+    const less = v.startsWith('<');
+    setLess(f.key, less);
+    input.value = less ? v.slice(1) : v;
+    input.classList.remove('invalid');
+    if (unsure.has(f.key)) markUnsure(input.closest('.num-box'));
+  }
+  for (const key of unsure) {
+    if (key === 'basis') markUnsure($('add-form').querySelector('.segmented'));
+    if (key === 'serving_size') markUnsure($('add-serving'));
+  }
+}
+
+function markUnsure(el) {
+  if (!el || el.classList.contains('is-unsure')) return;
+  el.classList.add('is-unsure');
+  const note = document.createElement('span');
+  note.className = 'check-this';
+  note.textContent = t('reader.checkThis');
+  el.after(note);
+  // Changing the box counts as checking it.
+  const clear = () => {
+    el.classList.remove('is-unsure');
+    note.remove();
+  };
+  el.addEventListener('input', clear, { once: true });
+  el.addEventListener('change', clear, { once: true });
+}
+
+function clearUnsure() {
+  for (const el of $('add-form').querySelectorAll('.is-unsure')) el.classList.remove('is-unsure');
+  for (const el of $('add-form').querySelectorAll('.check-this')) el.remove();
 }
 
 // ---------- Reading the boxes ----------
