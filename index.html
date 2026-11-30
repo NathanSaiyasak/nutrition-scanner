@@ -8,7 +8,7 @@
   <title>Bettr</title>
   <link rel="preload" href="fonts/LINESeedSansTH-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/LINESeedSansTH-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=r28">
+  <link rel="stylesheet" href="style.css?v=r29">
   <!-- Installable web app (28 Nov 2026): name, icons and full-screen mode for the home screen. -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -383,13 +383,35 @@
         </div>
         <p class="hint"><span data-i18n="form.barcode">Barcode</span> <span id="add-barcode" class="mono"></span></p>
 
-        <label class="photo-drop" for="label-photo-input">
-          <svg width="22" height="22" aria-hidden="true"><use href="#i-photo"/></svg>
-          <span class="photo-drop-title" data-i18n="form.photoTitle">Add a photo of the nutrition label</span>
-          <span class="photo-drop-sub" data-i18n="form.photoSub">Only shown here to read from. It isn’t uploaded or saved.</span>
-        </label>
-        <input id="label-photo-input" type="file" accept="image/*" hidden>
-        <img id="label-photo" class="label-photo" alt="Label photo" data-i18n-attr="alt:form.photoAlt" hidden>
+        <!-- AI label reader (30 Nov 2026): contributors with the passcode can let AI fill the boxes from a
+             label photo. The photo stays on screen while they check every box. Nothing saves until Save. -->
+        <div id="fill-choice" class="fill-choice">
+          <p class="fill-choice-title" data-i18n="reader.choose">How do you want to fill it in?</p>
+          <div class="fill-buttons">
+            <label class="fill-btn" for="label-photo-input">
+              <svg width="22" height="22" aria-hidden="true"><use href="#i-photo"/></svg>
+              <span class="fill-btn-title" id="fill-photo-title" data-i18n="reader.photoBtn">Read a label photo</span>
+              <span class="fill-btn-sub" id="fill-photo-sub" data-i18n="reader.photoBtnSub">AI fills the boxes, you check them</span>
+            </label>
+            <button id="fill-type" class="fill-btn" type="button">
+              <svg width="22" height="22" aria-hidden="true"><use href="#i-keyboard"/></svg>
+              <span class="fill-btn-title" data-i18n="reader.typeBtn">Type it in</span>
+              <span class="fill-btn-sub" data-i18n="reader.typeBtnSub">Copy the values yourself</span>
+            </button>
+          </div>
+          <p id="fill-privacy" class="photo-drop-sub" data-i18n="form.photoSub">Only shown here to read from. It isn’t uploaded or saved.</p>
+        </div>
+        <input id="label-photo-input" type="file" accept="image/*" multiple hidden>
+
+        <div id="label-photos-wrap" class="label-photos-wrap" hidden>
+          <div id="label-photos" class="label-photos" role="button" tabindex="0" aria-label="Make the photo bigger or smaller" data-i18n-attr="aria-label:reader.zoom"></div>
+          <div class="label-photos-actions">
+            <label id="add-photo-more" class="btn-link" for="label-photo-input" data-i18n="reader.addPhoto">Add another photo</label>
+            <button id="read-again" class="btn-link" type="button" hidden data-i18n="reader.readAgain">Read again</button>
+            <button id="remove-photos" class="btn-link" type="button" data-i18n="reader.removePhotos">Remove photos</button>
+          </div>
+        </div>
+        <p id="reader-status" class="reader-status" role="status" hidden></p>
 
         <label for="add-name"><span data-i18n="form.name">Product name</span> <span class="req" data-i18n="form.required">(required)</span></label>
         <input id="add-name" type="text" maxlength="200">
@@ -614,7 +636,7 @@
 
   <!-- Barcode reader for phones without a built-in one (e.g. iPhone). MIT licence, see vendor/LICENSES.txt -->
   <script src="vendor/barcode-detector-ponyfill.js"></script>
-  <script type="module" src="app.js?v=r28"></script>
-  <script type="module" src="install.js?v=r28"></script>
+  <script type="module" src="app.js?v=r29"></script>
+  <script type="module" src="install.js?v=r29"></script>
 </body>
 </html>

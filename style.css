@@ -560,13 +560,46 @@ body:has(#more:not([hidden])) { overflow: hidden; }
 .req { font-weight: 400; color: var(--faint); }
 #add-name-error { margin: -8px 0 12px; }
 .two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
-.photo-drop {
-  display: flex !important; flex-direction: column; align-items: center; gap: 4px; padding: 20px 16px; margin: 6px 0 16px !important;
-  border: 1.5px dashed var(--blue); border-radius: 16px; background: var(--blue-soft); color: var(--coffee) !important; text-align: center; cursor: pointer;
+.photo-drop-sub { display: block; font-weight: 400; font-size: 13px; color: var(--muted); text-align: center; margin: 8px 0 0; }
+
+/* AI label reader (30 Nov 2026): choose how to fill, then the photo stays pinned at the top while checking */
+.fill-choice { margin: 6px 0 16px; }
+.fill-choice-title { font-weight: 700; font-size: 15px; margin: 0 0 8px; }
+.fill-buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+#add-form .fill-btn, .fill-btn {
+  display: flex; flex-direction: column; align-items: center; gap: 4px; margin: 0; padding: 16px 10px; min-height: 112px;
+  border: 1.5px dashed var(--blue); border-radius: 16px; background: var(--blue-soft); color: var(--coffee);
+  font: inherit; text-align: center; cursor: pointer;
 }
-.photo-drop-title { font-weight: 700; font-size: 15px; color: var(--text); }
-.photo-drop-sub { font-weight: 400; font-size: 13px; color: var(--muted); }
-.label-photo { display: block; width: 100%; max-height: 70vh; object-fit: contain; margin: -6px 0 16px; border-radius: 16px; background: #fff; }
+#add-form #fill-type { border-style: solid; border-color: var(--line); background: var(--card); }
+.fill-btn:active { transform: scale(0.98); }
+.fill-btn-title { font-weight: 700; font-size: 15px; line-height: 20px; color: var(--text); }
+.fill-btn-sub { font-weight: 400; font-size: 13px; line-height: 18px; color: var(--muted); }
+.label-photos-wrap {
+  position: sticky; top: 0; z-index: 5; margin: 0 -24px 12px; padding: calc(8px + env(safe-area-inset-top)) 24px 8px;
+  background: var(--bg); box-shadow: 0 6px 10px -8px rgba(77, 51, 26, 0.35);
+}
+.label-photos { display: flex; gap: 8px; overflow-x: auto; scroll-snap-type: x mandatory; cursor: zoom-in; }
+.label-photos img {
+  flex: 0 0 auto; max-width: 100%; height: 28vh; object-fit: contain; border-radius: 12px; background: #fff; scroll-snap-align: start;
+}
+.label-photos.is-big { cursor: zoom-out; }
+.label-photos.is-big img { height: 62vh; }
+.label-photos-actions { display: flex; flex-wrap: wrap; gap: 4px 16px; margin-top: 6px; }
+.btn-link, #add-form .btn-link {
+  background: none; border: 0; padding: 6px 0; margin: 0; font: inherit; font-size: 14px; font-weight: 700; color: var(--caramel); cursor: pointer;
+}
+.reader-status { margin: 0 0 14px; padding: 10px 12px; border-radius: 12px; font-size: 14px; line-height: 20px; background: var(--blue-soft); color: var(--coffee); }
+.reader-status.is-done { background: var(--warn-bg); color: var(--warn-text); }
+.reader-status.is-error { background: var(--bad-bg); color: var(--bad-text); }
+.reader-status.is-busy::before {
+  content: ''; display: inline-block; width: 12px; height: 12px; margin-right: 8px; vertical-align: -1px;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; animation: spin 0.8s linear infinite;
+}
+@media (prefers-reduced-motion: reduce) { .reader-status.is-busy::before { animation: none; } }
+#add-form .is-unsure input, #add-form input.is-unsure, #add-form .segmented.is-unsure { box-shadow: 0 0 0 2px var(--warn); }
+.segmented + .check-this { margin: 6px 0 0; }
+.check-this { display: block; margin: -10px 0 12px; font-size: 13px; font-weight: 700; color: var(--warn-text); }
 .basis { border: 0; padding: 0; margin: 0 0 14px; }
 .basis legend { font-size: 13px; line-height: 18px; color: var(--muted); margin-bottom: 6px; padding: 0; }
 .segmented { display: flex; gap: 4px; padding: 4px; border-radius: 14px; background: var(--sunken); }

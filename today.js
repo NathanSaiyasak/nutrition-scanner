@@ -6,7 +6,7 @@
 // per 100 g or ml × how much they had. A value the label doesn't give stays null (never 0), and the
 // totals then say "At least". Products with no nutrition facts, or whose numbers failed the automatic
 // checks (checks.js), can't be added.
-import { parseServing } from './nutrition-view.js?v=r28';
+import { parseServing } from './nutrition-view.js?v=r29';
 
 const STORAGE_KEY = 'bettr-today-v1';
 export const KEEP_DAYS = 30;

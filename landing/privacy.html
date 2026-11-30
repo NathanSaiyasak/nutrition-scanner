@@ -76,7 +76,7 @@
         <ul>
           <li><span class="short-icon" aria-hidden="true"><svg width="18" height="18"><use href="#i-user-x"/></svg></span><span><span data-l="en">No accounts. No sign-up, no name, no email.</span><span data-l="th" lang="th">ไม่มีบัญชี ไม่ต้องสมัคร ไม่ต้องใส่ชื่อหรืออีเมล</span></span></li>
           <li><span class="short-icon" aria-hidden="true"><svg width="18" height="18"><use href="#i-eye-off"/></svg></span><span><span data-l="en">No ads, no tracking, no analytics that identify you.</span><span data-l="th" lang="th">ไม่มีโฆษณา ไม่มีการติดตาม ไม่มีระบบวิเคราะห์ที่ระบุตัวคุณ</span></span></li>
-          <li><span class="short-icon" aria-hidden="true"><svg width="18" height="18"><use href="#i-camera"/></svg></span><span><span data-l="en">The camera and photos are read on your phone and never uploaded.</span><span data-l="th" lang="th">ภาพจากกล้องและรูปถ่ายอ่านในเครื่องคุณเท่านั้น ไม่มีการอัปโหลด</span></span></li>
+          <li><span class="short-icon" aria-hidden="true"><svg width="18" height="18"><use href="#i-camera"/></svg></span><span><span data-l="en">The camera and barcode photos are read on your phone and never uploaded. A label photo is sent only when a tester asks the AI reader to read it.</span><span data-l="th" lang="th">ภาพจากกล้องและรูปบาร์โค้ดอ่านในเครื่องคุณเท่านั้น ไม่มีการอัปโหลด รูปฉลากจะส่งไปเฉพาะตอนที่ทีมทดสอบให้ AI ช่วยอ่าน</span></span></li>
           <li><span class="short-icon" aria-hidden="true"><svg width="18" height="18"><use href="#i-phone"/></svg></span><span><span data-l="en">Your history, favorites, what you add to Today and language choice stay on this phone.</span><span data-l="th" lang="th">ประวัติ รายการโปรด สิ่งที่เพิ่มในหน้าวันนี้ และภาษาที่เลือก อยู่ในเครื่องนี้</span></span></li>
           <li><span class="short-icon" aria-hidden="true"><svg width="18" height="18"><use href="#i-scan"/></svg></span><span><span data-l="en">When you scan, the app sends the barcode number to look up the product.</span><span data-l="th" lang="th">ตอนสแกน แอปส่งเลขบาร์โค้ดออกไปเพื่อหาข้อมูลสินค้า</span></span></li>
         </ul>
@@ -86,12 +86,12 @@
         <h2 id="camera-title"><span data-l="en">Camera and photos</span><span data-l="th" lang="th">กล้องและรูปถ่าย</span></h2>
         <div data-l="en">
           <p>Bettr uses the camera only to read barcodes, and only while the Scan screen is open. The picture is read on your phone. It is never recorded, saved or sent anywhere.</p>
-          <p>If you pick a photo of a barcode instead, it is also read on your phone and never uploaded. Testers can take a photo of a label in the Add form. It is shown on their screen to help them type, and is never uploaded or saved.</p>
+          <p>If you pick a photo of a barcode instead, it is also read on your phone and never uploaded. Testers can take a photo of a label in the Add form. It is shown on their screen to help them type. Testers with the contributor passcode can also ask the AI reader to fill in the values. Only then is the label photo sent, through our Supabase server, to Anthropic (the company that makes the Claude AI) to read the numbers. Bettr does not keep the photo. Anthropic may keep it for a short time, up to 30 days, to check for misuse, and then deletes it. Only a count of how many labels were read each day is kept, to cap the cost.</p>
           <p>You can say no to the camera and type the barcode numbers instead.</p>
         </div>
         <div data-l="th" lang="th">
           <p>Bettr ใช้กล้องเพื่ออ่านบาร์โค้ดอย่างเดียว และใช้เฉพาะตอนเปิดหน้าสแกนอยู่ ภาพจากกล้องถูกอ่านในเครื่องคุณ ไม่มีการบันทึก เก็บ หรือส่งไปที่ไหน</p>
-          <p>ถ้าเลือกรูปบาร์โค้ดจากเครื่องแทน รูปนั้นก็อ่านในเครื่องเหมือนกันและไม่มีการอัปโหลด ทีมทดสอบถ่ายรูปฉลากในหน้าเพิ่มสินค้าได้ รูปจะขึ้นบนจอเพื่อช่วยกรอกข้อมูลเท่านั้น ไม่มีการอัปโหลดหรือเก็บไว้</p>
+          <p>ถ้าเลือกรูปบาร์โค้ดจากเครื่องแทน รูปนั้นก็อ่านในเครื่องเหมือนกันและไม่มีการอัปโหลด ทีมทดสอบถ่ายรูปฉลากในหน้าเพิ่มสินค้าได้ รูปจะขึ้นบนจอเพื่อช่วยกรอกข้อมูล ทีมทดสอบที่มีรหัสผู้ร่วมเพิ่มข้อมูลยังให้ AI ช่วยกรอกตัวเลขได้ เฉพาะตอนนั้นรูปฉลากจะถูกส่งผ่านเซิร์ฟเวอร์ Supabase ของเราไปที่ Anthropic (บริษัทที่ทำ Claude AI) เพื่ออ่านตัวเลข Bettr ไม่เก็บรูปไว้ Anthropic อาจเก็บไว้ช่วงสั้นๆ ไม่เกิน 30 วันเพื่อตรวจการใช้งานผิดวัตถุประสงค์ แล้วลบทิ้ง เราเก็บแค่จำนวนฉลากที่อ่านในแต่ละวันเพื่อคุมค่าใช้จ่าย</p>
           <p>ถ้าไม่อยากให้ใช้กล้อง ก็พิมพ์เลขบาร์โค้ดแทนได้</p>
         </div>
       </section>
