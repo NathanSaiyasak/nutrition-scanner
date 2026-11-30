@@ -2,9 +2,9 @@
 // Turns a product from lookup.js into the shopper view: Watch out / Good points / Nutrition facts / Not available.
 // Rules and thresholds: docs/prototype-v0.3-spec.md and docs/prototype-v0.5-spec.md.
 // Never invents a value: a missing number goes in "Not available".
-import { extraRows, nutType } from './additives.js?v=r27';
-import { t, lang } from './i18n.js?v=r27';
-import { checkNumbers } from './checks.js?v=r27';
+import { extraRows, nutType } from './additives.js?v=r28';
+import { t, lang } from './i18n.js?v=r28';
+import { checkNumbers } from './checks.js?v=r28';
 
 // Thai daily guide amounts, used for the "% of a day" bars.
 const DAILY = { energy: 2000, sugars: 65, fat: 65, satfat: 20, sodium: 2000, protein: 50, fibre: 25, carbs: 300 };
@@ -357,7 +357,7 @@ function level(v, [low, high]) {
 // A drink if the size or serving is in ml/litres (Open Food Facts stores drinks per 100 ml).
 // Cooking oil and ice cream are never drinks, even when sold in ml (Nathan, 26 Nov 2026: olive oil
 // scored like palm oil because drinks don't get the healthy-fat rule). A product with no size at all
-// counts as a drink when Open Food Facts files it under beverages.
+// counts as a drink when Open Food Facts files it under beverages, or when its label values are per 100 ml.
 function isDrink(p, fat100) {
   const cats = (p.categories || []).map((c) => String(c).toLowerCase());
   const name = `${p.name || ''} ${p.altName || ''}`;
@@ -366,6 +366,8 @@ function isDrink(p, fat100) {
   const iceCream = cats.some((c) => /^en:(ice-creams|frozen-desserts|ice-cream-tubs|ice-cream-bars)$/.test(c))
     || /\bice[ -]?creams?\b|ไอศกรีม|ไอศครีม|ไอติม/i.test(name);
   if (oil || iceCream) return false;
+  // Typed in from a label that gives its values per 100 ml: a drink, even with no size typed (30 Nov 2026).
+  if (p.basis === 'per 100 ml') return true;
   const text = `${p.quantity || ''} ${p.servingSize || ''}`.toLowerCase();
   if (/\d\s*(ml|cl|l|มล|ลิตร)\b/.test(text) || /มล|ลิตร/.test(text)) return true;
   const hasUnit = /\d\s*(g|kg|กรัม|กก)\b/.test(text);
