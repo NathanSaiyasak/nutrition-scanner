@@ -291,7 +291,8 @@ const HOW_MANY = { '0.5': 'half a', '1/2': 'half a', '0.25': 'a quarter of a', '
 export function servingText(size) {
   if (!size) return t('serving.plain');
   const text = String(size).trim().replace(/\s+/g, ' ');
-  const amount = (t) => t.replace(/(\d)\s*(g|ml|mg|kg|l|cl|กรัม|มล)(?![a-z])/gi, '$1 $2').trim();
+  // "100ml", "100 ml", "100 mL" and "100ML" all read the same and show as "100 ml".
+  const amount = (t) => t.replace(/(\d)\s*(g|ml|mg|kg|l|cl|กรัม|มล)(?![a-z])/gi, (_, d, u) => `${d} ${u.toLowerCase()}`).trim();
   const m = text.match(/^(.*?)\s*\(([^()]*\d[^()]*)\)$/);
   if (m && m[1] && /\d\s*(g|ml|l|cl|กรัม|มล)/i.test(m[2])) {
     let what = m[1].trim();
