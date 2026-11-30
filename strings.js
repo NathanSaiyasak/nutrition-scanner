@@ -543,6 +543,8 @@ export const STRINGS = {
   'form.servingPlaceholder': ['e.g. 30 g', 'เช่น 30 กรัม'],
   'form.facts': ['Nutrition facts', 'ข้อมูลโภชนาการ'],
   'form.factsHint': ['Leave a box empty if the label doesn\'t show that value. Type 0 only if the label says 0.', 'ถ้าฉลากไม่มีค่าไหน ให้เว้นช่องนั้นไว้ ใส่ 0 เฉพาะตอนที่ฉลากเขียนว่า 0'],
+  'form.lessHint': ['If the label says less than, like <1 g, type 1 and tap the < in that box.', 'ถ้าฉลากเขียนว่าน้อยกว่า เช่น <1 กรัม ให้พิมพ์ 1 แล้วแตะ < ในช่องนั้น'],
+  'form.lessThanLabel': ['Less than, {name}', 'น้อยกว่า {name}'],
   'form.numberError': ['Some boxes have something that isn\'t a number. Please check the boxes marked in red.', 'บางช่องไม่ใช่ตัวเลข ลองเช็กช่องที่เป็นสีแดง'],
   'form.ingredientsHead': ['Ingredients (optional)', 'ส่วนประกอบ (ไม่บังคับ)'],
   'form.ingredientsHint': [

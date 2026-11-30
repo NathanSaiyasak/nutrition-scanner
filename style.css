@@ -89,6 +89,15 @@ input, textarea {
 }
 input:focus, textarea:focus { outline: 2px solid var(--caramel); outline-offset: -1px; border-color: var(--caramel); }
 input::placeholder, textarea::placeholder { color: var(--faint); }
+/* "Less than" switch in each nutrient box (30 Nov 2026) */
+.num-box { position: relative; margin-bottom: 14px; }
+#add-form .num-box input[type="text"] { margin-bottom: 0; padding-right: 52px; }
+.lt-prefix { display: none; position: absolute; left: 14px; top: 50%; transform: translateY(-50%); font-size: 16px; color: var(--text); pointer-events: none; }
+.num-box.is-less .lt-prefix { display: block; }
+#add-form .num-box.is-less input[type="text"] { padding-left: 30px; }
+.lt-btn { position: absolute; right: 6px; top: 50%; transform: translateY(-50%); min-width: 40px; height: 36px; border: 0; border-radius: 10px;
+  font: inherit; font-size: 17px; font-weight: 700; color: var(--muted); background: var(--sunken); cursor: pointer; }
+.lt-btn[aria-pressed="true"] { color: #fff; background: var(--caramel); }
 input.invalid { border-color: var(--error); box-shadow: 0 0 0 1px var(--error); }
 
 /* ---------- Buttons (Figma: Primary, Secondary, Soft, Text) ---------- */

@@ -8,7 +8,7 @@
   <title>Bettr</title>
   <link rel="preload" href="fonts/LINESeedSansTH-Regular.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="preload" href="fonts/LINESeedSansTH-Bold.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="style.css?v=r26">
+  <link rel="stylesheet" href="style.css?v=r27">
   <!-- Installable web app (28 Nov 2026): name, icons and full-screen mode for the home screen. -->
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
@@ -426,6 +426,7 @@
 
         <h3 data-i18n="form.facts">Nutrition facts</h3>
         <p class="hint" data-i18n="form.factsHint">Leave a box empty if the label doesn't show that value. Type 0 only if the label says 0.</p>
+        <p class="hint" data-i18n="form.lessHint">If the label says less than, like &lt;1 g, type 1 and tap the &lt; in that box.</p>
         <div id="add-nutrients" class="nutrient-grid"></div>
         <p id="add-number-error" class="field-error" hidden data-i18n="form.numberError">Some boxes have something that isn't a number. Please check the boxes marked in red.</p>
 
@@ -613,7 +614,7 @@
 
   <!-- Barcode reader for phones without a built-in one (e.g. iPhone). MIT licence, see vendor/LICENSES.txt -->
   <script src="vendor/barcode-detector-ponyfill.js"></script>
-  <script type="module" src="app.js?v=r26"></script>
-  <script type="module" src="install.js?v=r26"></script>
+  <script type="module" src="app.js?v=r27"></script>
+  <script type="module" src="install.js?v=r27"></script>
 </body>
 </html>

@@ -10,11 +10,11 @@
 // with the Open Food Facts photo when there is one. Which of our entries is shown, and whether our
 // entries disagree, follows entry-state.js (27 Nov 2026; before that the newest entry won). Values are kept exactly as typed: a blank box stays
 // "not available", "<1" stays "<1".
-import { SHARED_DB_URL, SHARED_DB_KEY } from './config.js?v=r26';
-import { lookupProduct, NUTRIENTS } from './lookup.js?v=r26';
-import { ADD_FIELDS, countAddedValues } from './audit.js?v=r26';
-import { chooseEntry, entriesAgree } from './entry-state.js?v=r26';
-import { readAdditives } from './ingredients-read.js?v=r26';
+import { SHARED_DB_URL, SHARED_DB_KEY } from './config.js?v=r27';
+import { lookupProduct, NUTRIENTS } from './lookup.js?v=r27';
+import { ADD_FIELDS, countAddedValues } from './audit.js?v=r27';
+import { chooseEntry, entriesAgree } from './entry-state.js?v=r27';
+import { readAdditives } from './ingredients-read.js?v=r27';
 
 const ADDED_KEY = 'nutrition-scanner-added-products-v1';
 const PASSCODE_KEY = 'nutrition-scanner-contributor-passcode';

@@ -2,8 +2,8 @@
 // app.js shows the screen after calling openAddForm. A hidden timer measures the "manual add in 3 minutes or less" pass mark
 // (shown in the Audit log, not on the form: UX review item 10, 26 Nov 2026). Values are stored exactly
 // as typed: a blank box stays blank (not on the label), never 0.
-import { ADD_FIELDS, attachAddedProduct } from './audit.js?v=r26';
-import { t } from './i18n.js?v=r26';
+import { ADD_FIELDS, attachAddedProduct } from './audit.js?v=r27';
+import { t } from './i18n.js?v=r27';
 
 // Add-form field key → label text key in strings.js.
 const LABEL_KEY = {
@@ -34,8 +34,36 @@ for (const f of FORM_FIELDS) {
   input.type = 'text';
   input.inputMode = 'decimal';
   input.maxLength = 12;
-  wrap.append(label, input);
+  // "Less than" switch (30 Nov 2026): the phone's number keypad has no < key, and Thai labels often print
+  // "<1 g". Tapping < in the box saves the value as "<1", exactly as on the label.
+  const box = document.createElement('div');
+  box.className = 'num-box';
+  const prefix = document.createElement('span');
+  prefix.className = 'lt-prefix';
+  prefix.textContent = '<';
+  prefix.setAttribute('aria-hidden', 'true');
+  const lt = document.createElement('button');
+  lt.type = 'button';
+  lt.className = 'lt-btn';
+  lt.textContent = '<';
+  lt.setAttribute('aria-pressed', 'false');
+  lt.setAttribute('aria-label', t('form.lessThanLabel', { name: label.textContent }));
+  lt.addEventListener('click', () => {
+    setLess(f.key, lt.getAttribute('aria-pressed') !== 'true');
+    input.focus();
+  });
+  box.append(prefix, input, lt);
+  wrap.append(label, box);
   grid.append(wrap);
+}
+
+function setLess(key, on) {
+  const input = $(`add-${key}`);
+  input.closest('.num-box').classList.toggle('is-less', on);
+  input.closest('.num-box').querySelector('.lt-btn').setAttribute('aria-pressed', String(on));
+}
+function isLess(key) {
+  return $(`add-${key}`).closest('.num-box').classList.contains('is-less');
 }
 
 // mode: 'new' (not in Open Food Facts) or 'correction' (found, but missing values or
@@ -47,6 +75,7 @@ export function openAddForm({ entry, barcode, mode = 'new', name = '', prefill =
   $('add-form').reset();
   $('add-title').textContent = t(prefill ? 'form.editTitle' : mode === 'correction' ? 'form.correctTitle' : 'form.addTitle');
   $('add-name').value = name;
+  for (const f of FORM_FIELDS) setLess(f.key, false);
   if (prefill) fillForm(prefill);
   for (const el of $('add-form').querySelectorAll('.invalid')) el.classList.remove('invalid');
   for (const id of ['add-name-error', 'add-number-error', 'add-save-error']) $(id).hidden = true;
@@ -67,7 +96,9 @@ function fillForm(p) {
   $('add-serving').value = p.servingSize || '';
   for (const f of FORM_FIELDS) {
     const v = p.values ? p.values[f.key] : null;
-    $(`add-${f.key}`).value = v == null ? '' : String(v);
+    const less = typeof v === 'string' && v.startsWith('<');
+    setLess(f.key, less);
+    $(`add-${f.key}`).value = v == null ? '' : less ? v.slice(1) : String(v);
   }
   $('add-ingredients').value = p.ingredients || '';
   $('add-ins').value = p.insNumbers || '';
@@ -139,7 +170,8 @@ $('add-form').addEventListener('submit', (event) => {
     const read = readValue(input.value);
     input.classList.toggle('invalid', !read.ok);
     if (!read.ok) numbersOk = false;
-    else values[f.key] = read.value;
+    // The < switch is on: "1" is saved as "<1" (typing "<1" by hand still works too).
+    else values[f.key] = typeof read.value === 'number' && isLess(f.key) ? `<${read.value}` : read.value;
   }
   $('add-number-error').hidden = numbersOk;
   if (!numbersOk) valid = false;
